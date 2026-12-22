@@ -169,10 +169,10 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
         const dim = 1 - Math.pow(1 - dimStep, depth);
         const transform =
           depth < 0.0005
-            ? ''
+            ? 'translate3d(0, 0, 0)'
             : has3d
-              ? `perspective(1200px) rotateX(${tilt.toFixed(2)}deg) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`
-              : `scale(${scale.toFixed(4)})`;
+              ? `translate3d(0, 0, 0) perspective(1200px) rotateX(${tilt.toFixed(2)}deg) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`
+              : `translate3d(0, 0, 0) scale(${scale.toFixed(4)})`;
         write(`transform${i}`, transform, (value) => {
           card.style.transform = String(value);
         });

@@ -312,7 +312,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
                 stagger={0.03}
                 baseOpacity={0.25}
                 baseRotation={0}
-                blurStrength={3}
+                enableBlur={!isMobileViewport}
+                blurStrength={isMobileViewport ? 0 : 3}
                 textClassName="text-base sm:text-lg text-slate-600 font-normal leading-relaxed"
               >
                 Based in Amravati and serving growth-minded businesses across India, Grow-Up Digital blends studio-grade video production, custom web engineering, and disciplined performance marketing into one cohesive growth partner.
@@ -626,7 +627,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
 
         {selectedPortfolioCard && (
           <div
-            className={`portfolio-modal fixed inset-0 z-50 flex items-center justify-center bg-[#020817]/80 backdrop-blur-md p-4 ${isClosingPortfolioCard ? 'portfolio-modal--closing' : ''}`}
+            className={`portfolio-modal fixed inset-0 z-50 flex items-center justify-center bg-[#020817]/85 md:backdrop-blur-md p-4 ${isClosingPortfolioCard ? 'portfolio-modal--closing' : ''}`}
             onClick={closePortfolioCard}
             role="dialog"
             aria-modal="true"

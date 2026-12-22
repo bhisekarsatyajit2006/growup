@@ -175,7 +175,7 @@ const TiltedCard: React.FC<TiltedCardProps> = ({
       busy = step(state, 'rx', -inputY * amplitude, omega, zeta, dt) || busy;
       busy = step(state, 'ry', inputX * amplitude, omega, zeta, dt) || busy;
       busy = step(state, 'lift', lifted, omega, Math.max(zeta, 0.85), dt) || busy;
-      busy = step(state, 'flip', s.flipped ? 180 : 0, reduced ? 18 : 9.5, 0.72, dt) || busy;
+      busy = step(state, 'flip', s.flipped ? 180 : 0, 10.5, 0.78, dt) || busy;
       busy = step(state, 'press', press.active && !press.moved && s.interactive ? 1 : 0, 26, 0.8, dt) || busy;
 
       const active = lifted > 0 || state.lift > 0.01;

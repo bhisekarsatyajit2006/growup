@@ -65,6 +65,7 @@ export const ServiceBookCard: React.FC<ServiceBookCardProps> = ({ service, onNav
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
+                e.currentTarget.blur();
                 setIsOpen(false);
               }}
               className="text-[11px] font-mono text-slate-400 hover:text-[#050E1F] md:hidden"
