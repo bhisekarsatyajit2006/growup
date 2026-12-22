@@ -10,14 +10,31 @@ import { Footer } from '@/src/components/layout/Footer';
 import { FloatingWhatsApp } from '@/src/components/layout/FloatingWhatsApp';
 import KineticTextLoader from '@/src/components/ui/KineticTextLoader';
 import { HomePage } from '@/src/pages/HomePage';
-import { AboutPage } from '@/src/pages/AboutPage';
-import { ServicesPage } from '@/src/pages/ServicesPage';
-import { ServiceDetailPage } from '@/src/pages/ServiceDetailPage';
-import { IndustriesPage } from '@/src/pages/IndustriesPage';
-import { PortfolioPage } from '@/src/pages/PortfolioPage';
-import { CaseStudyDetailPage } from '@/src/pages/CaseStudyDetailPage';
-import { BlogPage } from '@/src/pages/BlogPage';
-import { AuditContactPage } from '@/src/pages/AuditContactPage';
+
+const AboutPage = lazy(() =>
+  import('@/src/pages/AboutPage').then((mod) => ({ default: mod.AboutPage }))
+);
+const ServicesPage = lazy(() =>
+  import('@/src/pages/ServicesPage').then((mod) => ({ default: mod.ServicesPage }))
+);
+const ServiceDetailPage = lazy(() =>
+  import('@/src/pages/ServiceDetailPage').then((mod) => ({ default: mod.ServiceDetailPage }))
+);
+const IndustriesPage = lazy(() =>
+  import('@/src/pages/IndustriesPage').then((mod) => ({ default: mod.IndustriesPage }))
+);
+const PortfolioPage = lazy(() =>
+  import('@/src/pages/PortfolioPage').then((mod) => ({ default: mod.PortfolioPage }))
+);
+const CaseStudyDetailPage = lazy(() =>
+  import('@/src/pages/CaseStudyDetailPage').then((mod) => ({ default: mod.CaseStudyDetailPage }))
+);
+const BlogPage = lazy(() =>
+  import('@/src/pages/BlogPage').then((mod) => ({ default: mod.BlogPage }))
+);
+const AuditContactPage = lazy(() =>
+  import('@/src/pages/AuditContactPage').then((mod) => ({ default: mod.AuditContactPage }))
+);
 
 const AdminGate = lazy(() =>
   import('@/src/components/admin/AdminGate').then((mod) => ({ default: mod.AdminGate }))
@@ -49,13 +66,14 @@ export default function App() {
 
   useEffect(() => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (reduced) return undefined;
+    const isCoarseTouch = window.matchMedia?.('(pointer: coarse)')?.matches;
+    // Let touch devices use hardware-composited native momentum scrolling without JS interception
+    if (reduced || isCoarseTouch) return undefined;
 
     const lenis = new Lenis({
-      lerp: window.matchMedia('(max-width: 639px)').matches ? 0.11 : 0.085,
+      lerp: 0.095,
       smoothWheel: true,
       wheelMultiplier: 0.95,
-      touchMultiplier: 1.4,
       autoRaf: false,
     });
     lenisRef.current = lenis;
@@ -209,7 +227,11 @@ export default function App() {
 
       <Navbar currentPath={path} onNavigate={navigate} />
 
-      <main className="flex-1">{renderPage()}</main>
+      <main className="flex-1">
+        <Suspense fallback={<div className="min-h-[60vh] bg-[#050E1F]" />}>
+          {renderPage()}
+        </Suspense>
+      </main>
 
       <Footer onNavigate={navigate} />
       <FloatingWhatsApp />

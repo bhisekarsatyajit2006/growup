@@ -100,8 +100,17 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
     const windowed = useWindowScroll;
     const target = windowed ? window : root;
     const cache = new Map<string, string | number>();
+    let cachedSlots: HTMLElement[] = [];
+    let cachedHeights: number[] = [];
     let frame = 0;
     let complete = false;
+
+    const measureSlots = () => {
+      cachedSlots = Array.from(inner.children).filter((child): child is HTMLElement =>
+        child.hasAttribute('data-stack-slot')
+      );
+      cachedHeights = cachedSlots.map((slot) => slot.offsetHeight);
+    };
 
     const write = (key: string, value: string | number, apply: (v: string | number) => void) => {
       if (cache.get(key) === value) return false;
@@ -113,16 +122,14 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
     const update = () => {
       frame = 0;
       const settings = settingsRef.current;
-      const slots = Array.from(inner.children).filter((child): child is HTMLElement =>
-        child.hasAttribute('data-stack-slot')
-      );
+      const slots = cachedSlots;
       if (!settings || !slots.length) return;
 
       const viewHeight = windowed ? window.innerHeight : root.clientHeight;
       const viewTop = windowed ? 0 : root.getBoundingClientRect().top + root.clientTop;
       const stackTop = resolveOffset(settings.stackPosition, viewHeight);
       const offset = settings.itemStackDistance;
-      const heights = slots.map((slot) => slot.offsetHeight);
+      const heights = cachedHeights;
       const tops = slots.map((slot) => slot.getBoundingClientRect().top);
       const lastPin = stackTop + (slots.length - 1) * offset;
       const padTop = windowed ? 0 : stackTop;
@@ -149,6 +156,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
       }
 
       const dimStep = Math.min(Math.max(settings.dimAmount, 0), 1);
+      const has3d = settings.tiltAmount !== 0 || settings.rotationAmount !== 0;
       slots.forEach((slot, i) => {
         const card = slot.firstElementChild as HTMLElement | null;
         if (!card) return;
@@ -162,13 +170,17 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
         const transform =
           depth < 0.0005
             ? ''
-            : `perspective(1200px) rotateX(${tilt.toFixed(2)}deg) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+            : has3d
+              ? `perspective(1200px) rotateX(${tilt.toFixed(2)}deg) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`
+              : `scale(${scale.toFixed(4)})`;
         write(`transform${i}`, transform, (value) => {
           card.style.transform = String(value);
         });
-        write(`filter${i}`, blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : '', (value) => {
-          card.style.filter = String(value);
-        });
+        if (settings.blurAmount > 0 || cache.has(`filter${i}`)) {
+          write(`filter${i}`, blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : '', (value) => {
+            card.style.filter = String(value);
+          });
+        }
         write(`dim${i}`, dim.toFixed(3), (value) => {
           card.style.setProperty('--scroll-stack-dim', String(value));
         });
@@ -186,19 +198,25 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
       if (!frame) frame = requestAnimationFrame(update);
     };
 
-    const observer = new ResizeObserver(schedule);
+    const handleResize = () => {
+      measureSlots();
+      schedule();
+    };
+
+    const observer = new ResizeObserver(handleResize);
     observer.observe(root);
     observer.observe(inner);
     target.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
+    window.addEventListener('resize', handleResize);
     scheduleRef.current = schedule;
+    measureSlots();
     update();
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       target.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      window.removeEventListener('resize', handleResize);
       scheduleRef.current = null;
     };
   }, [useWindowScroll]);

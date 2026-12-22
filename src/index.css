@@ -812,7 +812,7 @@
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: pan-x;
+  touch-action: pan-y;
   cursor: grab;
 }
 

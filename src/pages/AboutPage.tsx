@@ -81,9 +81,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {WHY_CHOOSE_ITEMS.map((item) => (
                 <article key={item.index} className="rounded-2xl bg-[#F4F7FC] border border-slate-200 p-7">
-                  <div className="flex items-center justify-between text-xs font-mono text-[#146EF5] mb-3">
+                  <div className="flex items-center justify-between gap-4 text-xs font-mono text-[#146EF5] mb-3">
                     <span>{item.index}.</span>
-                    <span>{item.metric}</span>
+                    <span className="text-right text-slate-500">{item.subtitle}</span>
                   </div>
                   <h3 className="font-display text-xl font-bold text-[#050E1F]">{item.title}</h3>
                   <p className="mt-2 text-sm text-slate-600 leading-relaxed">{item.description}</p>

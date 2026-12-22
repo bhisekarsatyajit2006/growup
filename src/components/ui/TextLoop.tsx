@@ -185,7 +185,6 @@ const TextLoop: React.FC<TextLoopProps> = ({
   const crossId = `${pathId}-cross`;
   const fadeId = `${pathId}-fade`;
   const maskId = `${pathId}-mask`;
-  const shadowId = `${pathId}-shadow`;
   const underId = `${pathId}-under`;
 
   const custom = Boolean(path);
@@ -495,11 +494,6 @@ const TextLoop: React.FC<TextLoopProps> = ({
             </mask>
           )}
           {cross && ribbon && (
-            <filter id={shadowId} filterUnits="userSpaceOnUse" x={-VIEW_W} y={-VIEW_H} width={VIEW_W * 3} height={VIEW_H * 3}>
-              <feGaussianBlur stdDeviation={Math.max(4, ribbonWidth * 0.11)} />
-            </filter>
-          )}
-          {cross && ribbon && (
             <mask id={underId} maskUnits="userSpaceOnUse" x={-VIEW_W} y={-VIEW_H} width={VIEW_W * 3} height={VIEW_H * 3}>
               <g transform={crossTransform}>
                 <path
@@ -547,14 +541,14 @@ const TextLoop: React.FC<TextLoopProps> = ({
 
           {cross && ribbon && (
             <g mask={`url(#${underId})`}>
-              <g filter={`url(#${shadowId})`} transform={`translate(0 ${Math.max(4, ribbonWidth * 0.08)})`}>
+              <g transform={`translate(0 ${Math.max(4, ribbonWidth * 0.08)})`}>
                 <g transform={mainTransform}>
                   <path
                     d={d}
                     fill="none"
                     stroke="#000000"
-                    strokeOpacity={0.35}
-                    strokeWidth={ribbonWidth}
+                    strokeOpacity={0.22}
+                    strokeWidth={ribbonWidth + 8}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />

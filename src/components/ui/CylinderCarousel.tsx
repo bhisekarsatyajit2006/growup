@@ -37,6 +37,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
 }) => {
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageWidth, setStageWidth] = useState(1100);
+  const [inView, setInView] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [dragAngle, setDragAngle] = useState(0);
 
@@ -67,8 +68,43 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
     updateSize();
     const ro = new ResizeObserver(updateSize);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              const visible = Boolean(entry?.isIntersecting);
+              setInView(visible);
+              const videos = el.querySelectorAll('video');
+              videos.forEach((v) => {
+                if (visible && !document.hidden) {
+                  v.play().catch(() => {});
+                } else {
+                  v.pause();
+                }
+              });
+            },
+            { threshold: 0.01, rootMargin: '200px 0px' }
+          )
+        : null;
+    if (io) io.observe(el);
+    else setInView(true);
+
+    const onVisibility = () => {
+      const videos = el.querySelectorAll('video');
+      videos.forEach((v) => {
+        if (!document.hidden && inView) v.play().catch(() => {});
+        else v.pause();
+      });
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      ro.disconnect();
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [inView]);
 
   // Ensure enough panels around the 3D cylinder for a seamless, balanced cylindrical ring
   const ringItems = useMemo(() => {
@@ -145,6 +181,8 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
 
   if (!ringItems.length) return null;
 
+  const isLowMemoryMobile = stageWidth < 640;
+
   return (
     <div
       ref={stageRef}
@@ -155,7 +193,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
           '--cylinder-duration': `${effectiveDuration}s`,
         } as React.CSSProperties
       }
-      data-paused={isPaused ? 'true' : undefined}
+      data-paused={!inView || isPaused ? 'true' : undefined}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => {
         if (!dragStateRef.current.active) setIsPaused(false);
@@ -180,6 +218,9 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
         >
           {ringItems.map((item, idx) => {
             const rotY = idx * angleStep;
+            // On mobile, decode at most 2 videos simultaneously to keep GPU scrolling smooth;
+            // tapping any card still opens the full video player modal.
+            const shouldMountVideo = Boolean(item.videoSrc) && inView && (!isLowMemoryMobile || idx % 2 === 1);
             return (
               <button
                 key={`${item.slug ?? item.alt}-${idx}`}
@@ -196,7 +237,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
                 }}
                 aria-label={item.title || item.alt}
               >
-                {item.videoSrc ? (
+                {shouldMountVideo ? (
                   <video
                     src={item.videoSrc}
                     poster={item.src}
@@ -212,7 +253,8 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
                     src={item.src}
                     alt={item.alt}
                     draggable={false}
-                    loading="eager"
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />

@@ -381,7 +381,7 @@ const DepthCarousel: React.FC<DepthCarouselProps> = ({
             aria-hidden={active !== i}
             onClick={() => onCardClick(i)}
           >
-            {item.videoSrc ? (
+            {item.videoSrc && active === i ? (
               <video
                 className="depth-carousel__img pointer-events-none"
                 src={item.videoSrc}
@@ -398,6 +398,8 @@ const DepthCarousel: React.FC<DepthCarouselProps> = ({
                 src={item.image}
                 alt={item.alt || item.title || ''}
                 draggable={false}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
               />
             )}

@@ -38,7 +38,8 @@ export interface LightRaysProps {
   className?: string;
 }
 
-const PIXEL_BUDGET = 2.4e6;
+const PIXEL_BUDGET_DESKTOP = 1.2e6;
+const PIXEL_BUDGET_MOBILE = 480000;
 const MAX_PULSES = 4;
 
 const ORIGINS: Record<RaysOrigin, { anchor: [number, number]; dir: [number, number] }> = {
@@ -436,9 +437,11 @@ const LightRays: React.FC<LightRaysProps> = ({
       const rect = container.getBoundingClientRect();
       const cssW = Math.max(1, Math.round(rect.width || container.clientWidth || window.innerWidth));
       const cssH = Math.max(1, Math.round(rect.height || container.clientHeight || 600));
-      const rawDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isSmall = cssW < 768;
+      const rawDpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1 : 1.5);
+      const budget = isSmall ? PIXEL_BUDGET_MOBILE : PIXEL_BUDGET_DESKTOP;
       const pixelCount = cssW * cssH * rawDpr * rawDpr;
-      const scale = pixelCount > PIXEL_BUDGET ? Math.sqrt(PIXEL_BUDGET / (cssW * cssH)) : rawDpr;
+      const scale = pixelCount > budget ? Math.sqrt(budget / (cssW * cssH)) : rawDpr;
       const nextW = Math.max(1, Math.round(cssW * scale));
       const nextH = Math.max(1, Math.round(cssH * scale));
 
@@ -652,8 +655,11 @@ const LightRays: React.FC<LightRaysProps> = ({
       }
     };
 
+    let cachedRect: DOMRect | null = null;
+
     const handlePointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
+      if (!visible || e.pointerType === 'touch') return;
+      const rect = cachedRect || (cachedRect = container.getBoundingClientRect());
       if (rect.width <= 0 || rect.height <= 0) return;
       const nx = (e.clientX - rect.left) / rect.width;
       const ny = (e.clientY - rect.top) / rect.height;
@@ -666,8 +672,8 @@ const LightRays: React.FC<LightRaysProps> = ({
     };
 
     const handlePointerDown = (e: PointerEvent) => {
-      if (!propsRef.current.clickPulse) return;
-      const rect = container.getBoundingClientRect();
+      if (!visible || !propsRef.current.clickPulse) return;
+      const rect = cachedRect || (cachedRect = container.getBoundingClientRect());
       if (rect.width <= 0 || rect.height <= 0) return;
       const nx = (e.clientX - rect.left) / rect.width;
       const ny = (e.clientY - rect.top) / rect.height;
@@ -685,6 +691,11 @@ const LightRays: React.FC<LightRaysProps> = ({
       wake();
     };
 
+    const handleScroll = () => {
+      cachedRect = null;
+      if (!rafId) wake();
+    };
+
     const handleContextLost = (e: Event) => {
       e.preventDefault();
       gl = null;
@@ -694,6 +705,7 @@ const LightRays: React.FC<LightRaysProps> = ({
     };
 
     const resizeObserver = new ResizeObserver(() => {
+      cachedRect = null;
       applyResize();
       wake();
     });
@@ -703,6 +715,7 @@ const LightRays: React.FC<LightRaysProps> = ({
       (entries) => {
         const entry = entries[0];
         visible = Boolean(entry?.isIntersecting) || checkRectVisibility();
+        cachedRect = null;
         if (visible) {
           applyResize();
           wake();
@@ -714,7 +727,7 @@ const LightRays: React.FC<LightRaysProps> = ({
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
-    window.addEventListener('scroll', wake, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
     canvas.addEventListener('webglcontextlost', handleContextLost);
 
     applyResize();
@@ -728,7 +741,7 @@ const LightRays: React.FC<LightRaysProps> = ({
       intersectionObserver.disconnect();
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('scroll', wake);
+      window.removeEventListener('scroll', handleScroll);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       if (gl) {
         if (vao) gl.deleteVertexArray(vao);

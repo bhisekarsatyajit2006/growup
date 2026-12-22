@@ -385,6 +385,16 @@ export default function ParticleRays({
     let time = 0;
     let clock = 0;
     let reveal = current.current.intro && !motion.matches ? 0 : 1;
+    let cachedRect: DOMRect | null = null;
+
+    const getAdaptiveBudget = (w: number) => {
+      const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
+      if (w < 640) return { maxDpr: 1, maxPixels: 680000, maxParticles: 2800, sizeBoost: 1.35 };
+      if (w < 1024) return { maxDpr: 1.2, maxPixels: 1150000, maxParticles: 6000, sizeBoost: 1.15 };
+      if (cores <= 4) return { maxDpr: 1.25, maxPixels: 1400000, maxParticles: 7000, sizeBoost: 1.1 };
+      return { maxDpr: 1.5, maxPixels: 1900000, maxParticles: 10500, sizeBoost: 1 };
+    };
+    let budget = getAdaptiveBudget(canvas.clientWidth || window.innerWidth);
 
     const ripple = (x: number, y: number, strength: number) => {
       if (strength <= 0 || motion.matches) return;
@@ -402,10 +412,12 @@ export default function ParticleRays({
         const w = canvas.clientWidth;
         const h = canvas.clientHeight;
         if (!w || !h) return;
-        const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3200000 / (w * h)));
+        budget = getAdaptiveBudget(w);
+        const ratio = Math.min(window.devicePixelRatio || 1, budget.maxDpr, Math.sqrt(budget.maxPixels / (w * h)));
         canvas.width = Math.max(1, Math.round(w * ratio));
         canvas.height = Math.max(1, Math.round(h * ratio));
         gl.viewport(0, 0, canvas.width, canvas.height);
+        cachedRect = canvas.getBoundingClientRect();
         resizePending = false;
       }
       const s = current.current;
@@ -463,12 +475,13 @@ export default function ParticleRays({
       gl.disable(gl.BLEND);
       bind(beam);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (s.particleCount > 0 && s.particleSize > 0) {
+      const activeParticleCount = Math.min(budget.maxParticles, Math.floor(s.particleCount));
+      if (activeParticleCount > 0 && s.particleSize > 0) {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, s.lightMode ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
         bind(dust);
         gl.uniform3fv(dust.u.dustColor, s.particleColor);
-        gl.uniform1f(dust.u.size, s.particleSize);
+        gl.uniform1f(dust.u.size, s.particleSize * budget.sizeBoost);
         gl.uniform1f(dust.u.clock, clock);
         gl.uniform4f(
           dust.u.pointer,
@@ -477,7 +490,7 @@ export default function ParticleRays({
           Math.max(0.0001, s.hoverRadius * Math.min(1, aspect)),
           pointer.strength
         );
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.min(100000, Math.floor(s.particleCount)));
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, activeParticleCount);
       }
       if (
         !motion.matches &&
@@ -495,14 +508,18 @@ export default function ParticleRays({
     wakeRef.current = wake;
     const resize = () => {
       resizePending = true;
+      cachedRect = null;
       wake();
+    };
+    const invalidateRect = () => {
+      cachedRect = null;
     };
     const leave = () => {
       pointer.active = false;
     };
     const move = (event: PointerEvent) => {
-      if (!visible || motion.matches) return;
-      const rect = canvas.getBoundingClientRect();
+      if (!visible || motion.matches || event.pointerType === 'touch') return;
+      const rect = cachedRect || (cachedRect = canvas.getBoundingClientRect());
       if (!rect.width || !rect.height) return;
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
@@ -531,11 +548,15 @@ export default function ParticleRays({
     const restored = () => setGeneration((n) => n + 1);
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    const intersection = new IntersectionObserver((entries) => {
-      visible = entries.some((entry) => entry.isIntersecting);
-      if (!visible) leave();
-      wake();
-    });
+    const intersection = new IntersectionObserver(
+      (entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+        cachedRect = null;
+        if (!visible) leave();
+        wake();
+      },
+      { threshold: 0.01, rootMargin: '80px 0px' }
+    );
     intersection.observe(canvas);
 
     const events = new AbortController();
@@ -545,7 +566,7 @@ export default function ParticleRays({
     window.addEventListener('pointerup', release, options);
     window.addEventListener('pointercancel', leave, options);
     window.addEventListener('blur', leave, options);
-    window.addEventListener('scroll', leave, options);
+    window.addEventListener('scroll', invalidateRect, options);
     document.documentElement.addEventListener('pointerleave', leave, options);
     document.addEventListener('visibilitychange', wake, options);
     motion.addEventListener('change', wake, options);

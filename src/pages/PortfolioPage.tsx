@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { PORTFOLIO_ITEMS, PortfolioItem } from '@/src/content/agencyData';
 import DepthCarousel, { DepthCarouselItem } from '@/src/components/ui/DepthCarousel';
+import { ViewportVideo } from '@/src/components/ui/ViewportVideo';
 import { ROUTES } from '@/src/lib/routes';
 
 interface PortfolioPageProps {
@@ -96,20 +97,17 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({ onNavigate }) => {
               >
                 <div className="aspect-[16/10] bg-[#050E1F] overflow-hidden">
                   {project.video ? (
-                    <video
+                    <ViewportVideo
                       src={project.video}
                       poster={project.image}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
                       className="w-full h-full object-cover"
                     />
                   ) : (
                     <img
                       src={project.image}
                       alt={project.title}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />

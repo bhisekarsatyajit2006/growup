@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   motion,
   useAnimationFrame,
@@ -71,6 +71,7 @@ interface VelocityTextProps {
   separatorClassName?: string;
   pauseOnHover: boolean;
   hoveredRef: React.MutableRefObject<boolean>;
+  inViewRef: React.MutableRefObject<boolean>;
   skewWithVelocity: number;
   scaleWithVelocity: number;
   outline: boolean;
@@ -98,6 +99,7 @@ function VelocityText({
   separatorClassName,
   pauseOnHover,
   hoveredRef,
+  inViewRef,
   skewWithVelocity,
   scaleWithVelocity,
   outline,
@@ -136,7 +138,7 @@ function VelocityText({
   const drag = useRef({ active: false, pointerId: -1, lastX: 0, lastTime: 0, velocity: 0, travel: 0 });
 
   useAnimationFrame((_, delta) => {
-    if (reduceMotion) return;
+    if (reduceMotion || !inViewRef.current) return;
 
     const grab = drag.current;
     const seconds = Math.min(delta, 64) / 1000;
@@ -261,7 +263,7 @@ function VelocityText({
     <div
       className={parallaxClassName}
       style={{
-        ...(draggable ? { cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pan-x' } : {}),
+        ...(draggable ? { cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pan-y' } : {}),
         ...parallaxStyle,
       }}
       onPointerDown={draggable ? handlePointerDown : undefined}
@@ -331,9 +333,25 @@ export const ScrollVelocity: React.FC<ScrollVelocityProps> = ({
   draggable = false,
 }) => {
   const hoveredRef = useRef(false);
+  const inViewRef = useRef(true);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inViewRef.current = Boolean(entry?.isIntersecting);
+      },
+      { threshold: 0.01, rootMargin: '120px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div
+      ref={wrapperRef}
       style={{ width: '100%', ...(fadeEdges ? { WebkitMaskImage: FADE_MASK, maskImage: FADE_MASK } : {}) }}
       onPointerEnter={() => {
         hoveredRef.current = true;
@@ -360,6 +378,7 @@ export const ScrollVelocity: React.FC<ScrollVelocityProps> = ({
           separatorClassName={separatorClassName}
           pauseOnHover={pauseOnHover}
           hoveredRef={hoveredRef}
+          inViewRef={inViewRef}
           skewWithVelocity={skewWithVelocity}
           scaleWithVelocity={scaleWithVelocity}
           outline={outlineAlternate && index % 2 !== 0}

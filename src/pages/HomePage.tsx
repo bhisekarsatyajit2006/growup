@@ -33,6 +33,7 @@ import LightRays from '@/src/components/ui/LightRays';
 import ParticleRays from '@/src/components/ui/ParticleRays';
 import { ReviewMarqueeSection } from '@/src/components/sections/ReviewMarqueeSection';
 import { ContactAuditForm } from '@/src/components/sections/ContactAuditForm';
+import { ViewportVideo } from '@/src/components/ui/ViewportVideo';
 import { ROUTES } from '@/src/lib/routes';
 
 interface HomePageProps {
@@ -46,6 +47,17 @@ interface HomePageProps {
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddReview }) => {
   const [selectedPortfolioCard, setSelectedPortfolioCard] = useState<CylinderCarouselImage | null>(null);
   const [isClosingPortfolioCard, setIsClosingPortfolioCard] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobileViewport(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
 
   const closePortfolioCard = () => {
     if (isClosingPortfolioCard) return;
@@ -87,28 +99,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
         {/* Background Video Slot or Animated Studio Backdrop */}
         <div className="absolute inset-0 z-0 overflow-hidden flex items-center justify-center">
           {HERO_VIDEO_URL ? (
-            <>
-              <video
-                src={MOBILE_HERO_VIDEO_URL}
-                poster={HERO_POSTER_IMAGE}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                className="block h-full w-full object-cover opacity-75 md:hidden"
-              />
-              <video
-                src={HERO_VIDEO_URL}
-                poster={HERO_POSTER_IMAGE}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                className="hidden h-full w-full object-cover opacity-60 md:block"
-              />
-            </>
+            <ViewportVideo
+              src={isMobileViewport ? MOBILE_HERO_VIDEO_URL : HERO_VIDEO_URL}
+              poster={HERO_POSTER_IMAGE}
+              eager
+              rootMargin="0px"
+              className="h-full w-full object-cover opacity-75 md:opacity-60"
+            />
           ) : (
             <img
               src={HERO_POSTER_IMAGE}
@@ -331,14 +328,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
 
             <div className="lg:col-span-6">
               <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-[#050E1F] aspect-[16/10] shadow-lg">
-                <video
+                <ViewportVideo
                   src={OFFICE_VIDEO_URL}
                   poster={ABOUT_TEAM_IMAGE}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
                   className="h-full w-full object-cover"
                 />
               </div>
