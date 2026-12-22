@@ -389,12 +389,13 @@ export default function ParticleRays({
 
     const getAdaptiveBudget = (w: number) => {
       const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
-      if (w < 640) return { maxDpr: 1, maxPixels: 680000, maxParticles: 2800, sizeBoost: 1.35 };
-      if (w < 1024) return { maxDpr: 1.2, maxPixels: 1150000, maxParticles: 6000, sizeBoost: 1.15 };
-      if (cores <= 4) return { maxDpr: 1.25, maxPixels: 1400000, maxParticles: 7000, sizeBoost: 1.1 };
+      if (w < 640) return { maxDpr: 1, maxPixels: 720000, maxParticles: 3800, sizeBoost: 1.45 };
+      if (w < 1024) return { maxDpr: 1.2, maxPixels: 1150000, maxParticles: 6500, sizeBoost: 1.2 };
+      if (cores <= 4) return { maxDpr: 1.25, maxPixels: 1400000, maxParticles: 7500, sizeBoost: 1.1 };
       return { maxDpr: 1.5, maxPixels: 1900000, maxParticles: 10500, sizeBoost: 1 };
     };
     let budget = getAdaptiveBudget(canvas.clientWidth || window.innerWidth);
+    let tapGlowUntil = 0;
 
     const ripple = (x: number, y: number, strength: number) => {
       if (strength <= 0 || motion.matches) return;
@@ -431,6 +432,10 @@ export default function ParticleRays({
       rotation[2] = sn;
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
+      if (tapGlowUntil > 0 && now >= tapGlowUntil) {
+        tapGlowUntil = 0;
+        pointer.active = false;
+      }
       const hovering = pointer.active && s.sparkle > 0 && s.hoverRadius > 0;
       if (motion.matches) {
         reveal = 1;
@@ -515,29 +520,42 @@ export default function ParticleRays({
       cachedRect = null;
     };
     const leave = () => {
+      tapGlowUntil = 0;
       pointer.active = false;
     };
     const move = (event: PointerEvent) => {
-      if (!visible || motion.matches || event.pointerType === 'touch') return;
-      const rect = cachedRect || (cachedRect = canvas.getBoundingClientRect());
+      if (!visible || motion.matches) return;
+      const isDown = event.type === 'pointerdown';
+      if (!isDown && event.pointerType === 'touch') return;
+
+      const rect = isDown
+        ? (cachedRect = canvas.getBoundingClientRect())
+        : cachedRect || (cachedRect = canvas.getBoundingClientRect());
       if (!rect.width || !rect.height) return;
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
-      if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return leave();
-      if (!pointer.active) {
+      if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) {
+        if (!isDown) leave();
+        return;
+      }
+      if (!pointer.active || isDown) {
         pointer.x = x;
         pointer.y = y;
       }
       pointer.targetX = x;
       pointer.targetY = y;
       pointer.active = true;
-      if (event.type === 'pointerdown' && event.button === 0) {
+      if (isDown && (event.pointerType !== 'mouse' || event.button === 0)) {
+        if (event.pointerType !== 'mouse') {
+          tapGlowUntil = performance.now() + 450;
+          pointer.strength = Math.max(pointer.strength, current.current.sparkle);
+        }
         ripple((x * rect.width) / rect.height, y, current.current.rippleStrength);
       }
       wake();
     };
     const release = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') leave();
+      if (event.pointerType !== 'mouse' && tapGlowUntil === 0) leave();
     };
     const lost = (event: Event) => {
       event.preventDefault();

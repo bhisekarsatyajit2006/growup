@@ -165,7 +165,15 @@ const TextLoop: React.FC<TextLoopProps> = ({
   const crossHeadRef = useRef<SVGTextPathElement>(null);
   const crossTailRef = useRef<SVGTextPathElement>(null);
   const progressRef = useRef(0);
-  const [metrics, setMetrics] = useState({ length: 0, reps: 1, crossLength: 0, crossReps: 1 });
+  const [metrics, setMetrics] = useState({
+    length: 0,
+    unitWidth: 0,
+    reps: 1,
+    period: 0,
+    crossLength: 0,
+    crossReps: 1,
+    crossPeriod: 0,
+  });
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches
   );
@@ -178,7 +186,9 @@ const TextLoop: React.FC<TextLoopProps> = ({
     return () => media.removeEventListener?.('change', update);
   }, []);
 
-  const effectiveFontSize = isMobile ? Math.round(fontSize * 1.35) : fontSize;
+  const effectiveFontSize = isMobile ? Math.round(fontSize * 1.38) : fontSize;
+  const effectiveRibbonWidth = isMobile ? Math.round(ribbonWidth * 1.32) : ribbonWidth;
+  const effectiveLetterSpacing = isMobile ? Math.max(letterSpacing + 1.5, 3.5) : letterSpacing;
 
   const rawId = useId();
   const pathId = `text-loop-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -188,12 +198,20 @@ const TextLoop: React.FC<TextLoopProps> = ({
   const underId = `${pathId}-under`;
 
   const custom = Boolean(path);
-  const d = useMemo(() => path || buildPath(shape, curviness, ribbonWidth), [path, shape, curviness, ribbonWidth]);
+  const d = useMemo(
+    () => path || buildPath(shape, curviness, effectiveRibbonWidth),
+    [path, shape, curviness, effectiveRibbonWidth]
+  );
   const crossD = useMemo(() => {
     if (!cross) return '';
     if (path) return path;
-    return buildPath(shape, curviness, ribbonWidth, shape === 'wave' || shape === 'arch' || shape === 'circle');
-  }, [cross, path, shape, curviness, ribbonWidth]);
+    return buildPath(
+      shape,
+      curviness,
+      effectiveRibbonWidth,
+      shape === 'wave' || shape === 'arch' || shape === 'circle'
+    );
+  }, [cross, path, shape, curviness, effectiveRibbonWidth]);
   const fade = useMemo(() => buildFade(edgeFade), [edgeFade]);
 
   const fill = color || (ribbon ? '#ffffff' : 'currentColor');
@@ -208,13 +226,19 @@ const TextLoop: React.FC<TextLoopProps> = ({
 
   const unit = useMemo(() => {
     const base = uppercase ? String(text).toUpperCase() : String(text);
-    const gap = separator ? `\u00A0${separator}\u00A0` : '\u00A0\u00A0\u00A0';
+    const gap = separator ? `\u00A0\u00A0${separator}\u00A0\u00A0` : '\u00A0\u00A0\u00A0\u00A0';
     return `${base}${gap}`;
   }, [text, separator, uppercase]);
 
   const textStyle = useMemo(
-    () => ({ fontSize: `${effectiveFontSize}px`, fontWeight, letterSpacing: `${letterSpacing}px`, fontFamily: 'Outfit, sans-serif' }),
-    [effectiveFontSize, fontWeight, letterSpacing]
+    () => ({
+      fontSize: `${effectiveFontSize}px`,
+      fontWeight,
+      letterSpacing: `${effectiveLetterSpacing}px`,
+      wordSpacing: isMobile ? '0.18em' : '0.08em',
+      fontFamily: 'Outfit, sans-serif',
+    }),
+    [effectiveFontSize, fontWeight, effectiveLetterSpacing, isMobile]
   );
 
   useIsomorphicLayoutEffect(() => {
@@ -236,11 +260,17 @@ const TextLoop: React.FC<TextLoopProps> = ({
         return;
       }
       if (!length) return;
-      const repsFor = (total: number) => (unitWidth > 0 ? Math.max(1, Math.round(total / unitWidth)) : 1);
-      const next = { length, reps: repsFor(length), crossLength, crossReps: repsFor(crossLength) };
+      const repsFor = (total: number) => (unitWidth > 0 ? Math.max(1, Math.ceil(total / unitWidth)) : 1);
+      const reps = repsFor(length);
+      const crossReps = repsFor(crossLength);
+      const period = unitWidth > 0 ? reps * unitWidth : length;
+      const crossPeriod = unitWidth > 0 ? crossReps * unitWidth : crossLength;
+      const next = { length, unitWidth, reps, period, crossLength, crossReps, crossPeriod };
       setMetrics((prev) =>
         prev.length === next.length &&
+        prev.unitWidth === next.unitWidth &&
         prev.reps === next.reps &&
+        prev.period === next.period &&
         prev.crossLength === next.crossLength &&
         prev.crossReps === next.crossReps
           ? prev
@@ -255,30 +285,30 @@ const TextLoop: React.FC<TextLoopProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [d, crossD, unit, effectiveFontSize, fontWeight, letterSpacing]);
+  }, [d, crossD, unit, effectiveFontSize, fontWeight, effectiveLetterSpacing, isMobile]);
 
   useIsomorphicLayoutEffect(() => {
-    const { length, crossLength } = metrics;
+    const { length, period, crossLength, crossPeriod } = metrics;
     const head = headRef.current;
     const tail = tailRef.current;
     const root = rootRef.current;
     const svg = svgRef.current;
-    if (!head || !tail || !root || !svg || !length) return undefined;
+    if (!head || !tail || !root || !svg || !length || !period) return undefined;
 
     const crossHead = crossHeadRef.current;
     const crossTail = crossTailRef.current;
-    const crossPaths = cross && crossHead && crossTail && crossLength > 0 ? [crossHead, crossTail] : null;
+    const crossPaths = cross && crossHead && crossTail && crossLength > 0 && crossPeriod > 0 ? [crossHead, crossTail] : null;
 
-    let travel = progressRef.current * length;
+    let travel = progressRef.current * period;
     const apply = () => {
-      const offset = wrap(travel, length);
-      progressRef.current = offset / length;
+      const offset = wrap(travel, period);
+      progressRef.current = offset / period;
       head.setAttribute('startOffset', String(offset));
-      tail.setAttribute('startOffset', String(offset - length));
+      tail.setAttribute('startOffset', String(offset - period));
       if (crossPaths) {
-        const crossOffset = wrap(-travel, crossLength);
+        const crossOffset = wrap(-travel, crossPeriod);
         crossPaths[0].setAttribute('startOffset', String(crossOffset));
-        crossPaths[1].setAttribute('startOffset', String(crossOffset - crossLength));
+        crossPaths[1].setAttribute('startOffset', String(crossOffset - crossPeriod));
       }
     };
     apply();
@@ -289,7 +319,7 @@ const TextLoop: React.FC<TextLoopProps> = ({
     const hover = { scale: 1 };
     const angle = (mainAngle * Math.PI) / 180;
     const circular = !custom && shape === 'circle';
-    const radius = circleRadius(curviness, ribbonWidth);
+    const radius = circleRadius(curviness, effectiveRibbonWidth);
     const boosting = scrollBoost > 0 && !reduced;
 
     let fling = 0;
@@ -447,12 +477,11 @@ const TextLoop: React.FC<TextLoopProps> = ({
       root.removeEventListener('pointercancel', onUp);
       window.removeEventListener('scroll', onScroll, { capture: true });
     };
-  }, [metrics, speed, direction, pauseOnHover, draggable, scrollBoost, cross, custom, shape, mainAngle, curviness, ribbonWidth]);
+  }, [metrics, speed, direction, pauseOnHover, draggable, scrollBoost, cross, custom, shape, mainAngle, curviness, effectiveRibbonWidth]);
 
   const loopText = unit.repeat(metrics.reps);
   const crossText = unit.repeat(metrics.crossReps);
-  const fitLength = metrics.length || undefined;
-  const crossFit = metrics.crossLength || undefined;
+  const viewBoxStr = isMobile ? `120 20 ${VIEW_W - 240} ${VIEW_H - 40}` : `0 0 ${VIEW_W} ${VIEW_H}`;
   const paint = (ink: string, opacity: number) =>
     outline
       ? {
@@ -475,7 +504,7 @@ const TextLoop: React.FC<TextLoopProps> = ({
       <svg
         ref={svgRef}
         className="text-loop-svg"
-        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+        viewBox={viewBoxStr}
         preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label={text}
@@ -500,7 +529,7 @@ const TextLoop: React.FC<TextLoopProps> = ({
                   d={crossD}
                   fill="none"
                   stroke="#ffffff"
-                  strokeWidth={ribbonWidth}
+                  strokeWidth={effectiveRibbonWidth}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
@@ -522,16 +551,16 @@ const TextLoop: React.FC<TextLoopProps> = ({
                 d={crossD}
                 fill="none"
                 stroke={ribbon ? crossTape : 'none'}
-                strokeWidth={ribbon ? ribbonWidth : 0}
+                strokeWidth={ribbon ? effectiveRibbonWidth : 0}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              <text className="text-loop-text" style={textStyle} {...crossPaint} dominantBaseline="central" aria-hidden="true" textLength={crossFit} lengthAdjust="spacing">
+              <text className="text-loop-text" style={textStyle} {...crossPaint} dominantBaseline="central" aria-hidden="true">
                 <textPath ref={crossHeadRef} href={`#${crossId}`} startOffset={0}>
                   {crossText}
                 </textPath>
               </text>
-              <text className="text-loop-text" style={textStyle} {...crossPaint} dominantBaseline="central" aria-hidden="true" textLength={crossFit} lengthAdjust="spacing">
+              <text className="text-loop-text" style={textStyle} {...crossPaint} dominantBaseline="central" aria-hidden="true">
                 <textPath ref={crossTailRef} href={`#${crossId}`} startOffset={0}>
                   {crossText}
                 </textPath>
@@ -541,14 +570,14 @@ const TextLoop: React.FC<TextLoopProps> = ({
 
           {cross && ribbon && (
             <g mask={`url(#${underId})`}>
-              <g transform={`translate(0 ${Math.max(4, ribbonWidth * 0.08)})`}>
+              <g transform={`translate(0 ${Math.max(4, effectiveRibbonWidth * 0.08)})`}>
                 <g transform={mainTransform}>
                   <path
                     d={d}
                     fill="none"
                     stroke="#000000"
                     strokeOpacity={0.22}
-                    strokeWidth={ribbonWidth + 8}
+                    strokeWidth={effectiveRibbonWidth + 8}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -564,16 +593,16 @@ const TextLoop: React.FC<TextLoopProps> = ({
               d={d}
               fill="none"
               stroke={ribbon ? ribbonColor : 'none'}
-              strokeWidth={ribbon ? ribbonWidth : 0}
+              strokeWidth={ribbon ? effectiveRibbonWidth : 0}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <text className="text-loop-text" style={textStyle} {...mainPaint} dominantBaseline="central" aria-hidden="true" textLength={fitLength} lengthAdjust="spacing">
+            <text className="text-loop-text" style={textStyle} {...mainPaint} dominantBaseline="central" aria-hidden="true">
               <textPath ref={headRef} href={`#${pathId}`} startOffset={0}>
                 {loopText}
               </textPath>
             </text>
-            <text className="text-loop-text" style={textStyle} {...mainPaint} dominantBaseline="central" aria-hidden="true" textLength={fitLength} lengthAdjust="spacing">
+            <text className="text-loop-text" style={textStyle} {...mainPaint} dominantBaseline="central" aria-hidden="true">
               <textPath ref={tailRef} href={`#${pathId}`} startOffset={0}>
                 {loopText}
               </textPath>
