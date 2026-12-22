@@ -66,7 +66,7 @@ export const ReviewMarqueeSection: React.FC<ReviewMarqueeSectionProps> = ({ revi
   };
 
   return (
-    <section id="reviews" className="py-20 sm:py-24 bg-[#F4F7FC] border-y border-slate-200/80 overflow-hidden">
+    <section id="reviews" className="scroll-mt-16 py-20 sm:py-24 bg-[#F4F7FC] border-y border-slate-200/80 overflow-hidden">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 mb-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>

@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { label: 'Services', path: ROUTES.services },
   { label: 'Industries', path: ROUTES.industries },
   { label: 'Work', path: ROUTES.work },
+  { label: 'Reviews', path: '/#reviews' },
   { label: 'Blogs', path: ROUTES.blog },
   { label: 'Contact', path: ROUTES.contact },
 ];
@@ -39,6 +40,19 @@ export const GrowUpBrandMark: React.FC<{ dark?: boolean }> = ({ dark = false }) 
 export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [currentHash, setCurrentHash] = useState<string>(
+    () => (typeof window !== 'undefined' ? window.location.hash : '')
+  );
+
+  useEffect(() => {
+    const syncHash = () => setCurrentHash(window.location.hash || '');
+    window.addEventListener('hashchange', syncHash);
+    window.addEventListener('popstate', syncHash);
+    return () => {
+      window.removeEventListener('hashchange', syncHash);
+      window.removeEventListener('popstate', syncHash);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -63,11 +77,18 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   const handleLink = (e: React.MouseEvent, path: string) => {
     e.preventDefault();
     setMobileOpen(false);
+    const hashPart = path.includes('#') ? `#${path.split('#')[1]}` : '';
+    setCurrentHash(hashPart);
     onNavigate(path);
   };
 
   const isActive = (path: string) => {
-    if (path === '/') return currentPath === '/';
+    if (path.includes('#')) {
+      return currentPath === '/' && currentHash === `#${path.split('#')[1]}`;
+    }
+    if (path === '/') {
+      return currentPath === '/' && currentHash !== '#reviews';
+    }
     return currentPath === path || currentPath.startsWith(`${path}/`);
   };
 
@@ -94,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
             </a>
 
             {/* Zone 2: Single-line Nav Links */}
-            <nav className="hidden lg:flex items-center gap-6" aria-label="Primary Navigation">
+            <nav className="hidden lg:flex items-center gap-5 xl:gap-6" aria-label="Primary Navigation">
               {NAV_LINKS.map((link) => {
                 const active = isActive(link.path);
                 return (

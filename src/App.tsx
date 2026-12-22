@@ -106,18 +106,42 @@ export default function App() {
     };
   }, [path]);
 
+  const scrollToHashTarget = useCallback((hashId: string, attempts = 0) => {
+    const el = document.getElementById(hashId);
+    if (!el) {
+      if (attempts < 20) {
+        window.requestAnimationFrame(() => scrollToHashTarget(hashId, attempts + 1));
+      }
+      return;
+    }
+    if (lenisRef.current) {
+      lenisRef.current.resize();
+      lenisRef.current.scrollTo(el, { offset: -64, duration: 1.05 });
+    } else {
+      const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 64);
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }
+  }, []);
+
   useEffect(() => {
     const normalized = normalizeRoutePath(window.location.pathname || '/');
+    const initialHash = window.location.hash?.replace(/^#/, '');
     if (normalized !== window.location.pathname) {
-      window.history.replaceState({}, '', normalized);
+      window.history.replaceState({}, '', `${normalized}${window.location.hash || ''}`);
+    }
+    if (initialHash) {
+      window.setTimeout(() => scrollToHashTarget(initialHash), 180);
     }
     const onPopState = () => {
       const next = normalizeRoutePath(window.location.pathname || '/');
+      const nextHash = window.location.hash?.replace(/^#/, '');
       if (next !== window.location.pathname) {
-        window.history.replaceState({}, '', next);
+        window.history.replaceState({}, '', `${next}${window.location.hash || ''}`);
       }
       setPath(next);
-      if (lenisRef.current) {
+      if (nextHash) {
+        window.requestAnimationFrame(() => scrollToHashTarget(nextHash));
+      } else if (lenisRef.current) {
         lenisRef.current.scrollTo(0, { immediate: true });
       } else {
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -125,23 +149,33 @@ export default function App() {
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [scrollToHashTarget]);
 
-  const navigate = useCallback((nextPath: string) => {
-    const resolved = normalizeRoutePath(nextPath);
-    if (resolved !== window.location.pathname) {
-      window.history.pushState({}, '', resolved);
-    }
-    setPath(resolved);
-    window.requestAnimationFrame(() => {
-      if (lenisRef.current) {
-        lenisRef.current.resize();
-        lenisRef.current.scrollTo(0, { duration: window.matchMedia('(max-width: 639px)').matches ? 0.75 : 0.9 });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+  const navigate = useCallback(
+    (nextPath: string) => {
+      const [rawRoute, hashId] = nextPath.split('#');
+      const resolved = normalizeRoutePath(rawRoute || '/');
+      const nextUrl = hashId ? `${resolved}#${hashId}` : resolved;
+      const currentUrl = `${window.location.pathname}${window.location.hash}`;
+      if (nextUrl !== currentUrl) {
+        window.history.pushState({}, '', nextUrl);
       }
-    });
-  }, []);
+      setPath(resolved);
+      window.requestAnimationFrame(() => {
+        if (hashId) {
+          scrollToHashTarget(hashId);
+          return;
+        }
+        if (lenisRef.current) {
+          lenisRef.current.resize();
+          lenisRef.current.scrollTo(0, { duration: window.matchMedia('(max-width: 639px)').matches ? 0.75 : 0.9 });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    },
+    [scrollToHashTarget]
+  );
 
   const refreshTestimonials = useCallback(() => {
     return backendApi
