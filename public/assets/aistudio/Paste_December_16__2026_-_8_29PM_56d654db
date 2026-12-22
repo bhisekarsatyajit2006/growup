@@ -1,0 +1,4989 @@
+MOTION PRINCIPLES
+One easing family site-wide (e.g. cubic-bezier(0.22, 1, 0.36, 1) for UI; power3.out/inOut in GSAP). Durations 0.6 to 1.2s for reveals and 0.2 to 0.3s for micro-interactions.
+Animate transform and opacity only. Stagger lines and words, not whole blocks. Use masks for text reveals.
+Scroll-scrubbed motion for storytelling, triggered motion for UI. Never animate everything.
+Respect prefers-reduced-motion: disable scrub, 3D rotation and the shader; fall back to simple fades.
+RESPONSIVE AND MOBILE (first-class, not an afterthought)
+Fully responsive on Android, iPhone, tablet and desktop. Design mobile-first and test at 360, 390, 768, 1024, 1440 and 1920 widths.
+Fluid clamp() type and spacing, CSS grid with named areas, container queries where useful.
+Mobile must feel as premium as desktop: large readable text, crisp images, thumb-friendly buttons (44px minimum), well-spaced navigation.
+On touch devices: disable the custom cursor; replace hover reveals with tap or in-view reveals; turn pinned horizontal scrolls into native snap carousels; reduce shader resolution; use a lighter 3D scene (lower DPR, no transmission) or a pre-rendered looping WebM/PNG fallback on weak devices.
+Sticky bottom CTA bar on service and pricing pages. Use 100svh/dvh, never 100vh. Handle safe areas. No horizontal scroll at any width.
+The admin dashboard must also be usable on a phone and tablet.
+SEO AND PERFORMANCE
+SEO-friendly URLs (e.g. /services/social-media-management, /work/project-name, /blog/post-title) and one H1 per page with a proper heading hierarchy.
+Unique meta title and description per page (editable in admin for services, projects and blog posts), OpenGraph and Twitter cards, canonical URLs.
+Auto-generated sitemap.xml and robots.txt (admin routes disallowed), JSON-LD (Organization/LocalBusiness with Amravati address, Service, Article, FAQPage, BreadcrumbList).
+Local SEO: content and schema referencing Amravati, Maharashtra and surrounding areas.
+Google Analytics 4 integration with event tracking for form submissions, WhatsApp clicks, CTA clicks and phone clicks. Google Search Console verification and sitemap submission instructions in the README.
+Image optimization: next/image, AVIF/WebP, correct sizes, lazy loading, blur placeholders, and no layout shift. Preload the hero font, dynamic import Three.js, and lazy-load heavy sections, maps and videos.
+Target Lighthouse 90+ on mobile. The LCP element must be real HTML text, not canvas. Content must be readable without JavaScript.
+ACCESSIBILITY AND SECURITY
+WCAG AA contrast, visible focus rings, keyboard-navigable menu, tabs and accordions, aria labels, skip-to-content.
+Security headers, CSRF-safe server actions, input sanitisation, rate-limited forms, secrets only in environment variables, no admin routes in the sitemap, and privacy policy and cookie notice.
+CODE QUALITY
+Folder structure: /app, /components (ui, sections, three, animations), /collections (Payload), /lib, /content, /styles. Reusable hooks (useLenis, useScrollReveal, useMagnetic).
+Design tokens for colours, spacing, radii, durations and easings. No magic numbers.
+Include seed data so the site looks complete from the first run, plus a .env.example and a README covering setup, how to use the admin panel (add a project, publish a blog post, manage leads), how to swap the 3D logo, how to configure email and analytics, and how to deploy to Vercel.
+BUILD ORDER
+Phase 1: design tokens, layout shell, header, cursor, smooth scroll, page transitions, WhatsApp button, footer. Phase 2: Payload CMS setup, collections, authentication, media storage, seed data. Phase 3: Homepage (all 12 sections in order). Phase 4: Services overview and the 9 service detail pages. Phase 5: Portfolio, filters and project detail pages, Industries, Pricing. Phase 6: Free Audit form, Contact, lead saving, email notifications, Leads dashboard. Phase 7: About, Blog and blog management. Phase 8: SEO, analytics, mobile pass, performance pass, accessibility pass and final polish. After each phase, run the site, check mobile and desktop widths, and fix visual bugs before moving on.
+QUALITY BAR
+Before finishing, review every page and ask: would a design-literate client believe a senior studio built this? If any section looks like a template, redesign it.
+add this ui somewhere in website to look asthetic :-
+Kinetic Text Loader
+Typography-based animated loader
+Preview
+Code
+npx shadcn@latest add https://raw.githubusercontent.com/Ashutoshx11/VengeanceUI/main/public/r/kinetic-text-loader.json
+Copy
+kinetic-text-loader.tsx
+Copy
+"use client";
+import React from "react";
+import { cn } from "@/lib/utils";
+export interface KineticTextLoaderProps extends React.HTMLAttributes<HTMLDivElement> {
+text?: string;
+}
+export function KineticTextLoader({
+className,
+text = "Loading",
+...props
+}: KineticTextLoaderProps) {
+const letters = text.split("");
+return (
+<div
+className={cn("relative flex items-center justify-center font-light", className)}
+style={{ fontFamily: "'Roboto', sans-serif" }}
+{...props}
+>
+<style>{`
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300&display=swap');
+Code
+@keyframes ktl-dotMove {
+      0%, 100% { transform: rotate(180deg) translate(-80px, -10px) rotate(-180deg); }
+      50% { transform: rotate(0deg) translate(-81px, 10px) rotate(0deg); }
+    }
+    @keyframes ktl-letterStretch {
+      0%, 100% { transform: scale(1, 0.35); transform-origin: 100% 75%; }
+      8%, 28% { transform: scale(1, 1.4); transform-origin: 100% 67%; }
+      37% { transform: scale(1, 0.875); transform-origin: 100% 75%; }
+      46% { transform: scale(1, 1.03); transform-origin: 100% 75%; }
+      50%, 97% { transform: scale(1); transform-origin: 100% 75%; }
+    }
+    @keyframes ktl-l-bounce {
+      0%, 45%, 70%, 100% { transform: scaleY(1.11); }
+      49% { transform: scaleY(0.31); }
+      50% { transform: scaleY(0.16); }
+      53% { transform: scaleY(0.63); }
+      60% { transform: scaleY(1.275); }
+      68% { transform: scaleY(1.04); }
+    }
+  `}</style>
+  
+  <div className="relative scale-75 md:scale-90 lg:scale-100">
+    {/* The moving dot */}
+    <div 
+      className="absolute z-10 top-[40px] left-[85px] w-[6px] h-[6px] bg-neutral-800 dark:bg-neutral-200 rounded-full"
+      style={{ animation: "ktl-dotMove 1800ms cubic-bezier(0.25,0.25,0.75,0.75) infinite" }}
+    />
+    
+    <p className="relative m-0 whitespace-nowrap text-[3.75rem] text-neutral-800 dark:text-neutral-200" aria-label={text}>
+      {letters.map((char, index) => {
+        if (index === 0 && char.toUpperCase() === 'L') {
+          return (
+            <span 
+              key={index} 
+              className="inline-block relative tracking-[8px] transform origin-[100%_70%]"
+              style={{ animation: "ktl-l-bounce 1800ms cubic-bezier(0.25,0.25,0.75,0.75) infinite" }}
+            >
+              {char}
+            </span>
+          );
+        }
+        
+        if (index === 4 && char.toLowerCase() === 'i') {
+          return (
+            <span 
+              key={index} 
+              className="inline-block relative tracking-[8px] transform origin-[100%_70%]"
+              style={{ animation: "ktl-letterStretch 1800ms cubic-bezier(0.25,0.23,0.73,0.75) infinite" }}
+            >
+              {char === 'i' ? 'ı' : char}
+            </span>
+          );
+        }
+
+        return (
+          <span key={index} className="inline-block relative tracking-[8px]">
+            {char}
+          </span>
+        );
+      })}
+    </p>
+  </div>
+</div>
+);
+}
+export default KineticTextLoader;
+Installation
+CLI
+Manual
+Run the following command
+Copy
+npx shadcn@latest add https://raw.githubusercontent.com/Ashutoshx11/VengeanceUI/main/public/r/kinetic-text-loader.json
+Usage
+code
+import { KineticTextLoader } from "@/components/ui/kinetic-text-loader"
+export function LoaderDemo() {
+return (
+<KineticTextLoader />
+)
+}
+Morph Text
+Blur-morph word rotation effect
+Preview
+Code
+npx shadcn@latest add https://raw.githubusercontent.com/Ashutoshx11/VengeanceUI/main/public/r/morph-text.json
+Copy
+morph-text.tsx
+Copy
+"use client";
+import React, { useId } from "react";
+import { cn } from "@/lib/utils";
+// ─── Types ─────────────────────────────────────────────────────────────────
+export interface MorphTextProps {
+/**
+Array of words / phrases to cycle through.
+@default ["CREATE", "DESIGN", "DEVELOP"]
+/
+words?: string[];
+/*
+Duration (ms) each word is displayed before transitioning.
+@default 3000
+/
+interval?: number;
+/*
+Optional subtext rendered beneath the morphing word.
+/
+subtext?: string;
+/*
+Font size passed as a CSS value (e.g. "clamp(3rem, 15vw, 10rem)").
+Defaults to a fluid clamp that scales with the viewport.
+/
+fontSize?: string;
+/*
+Font family. Defaults to "Space Grotesk", sans-serif.
+/
+fontFamily?: string;
+/* Extra CSS classes on the root wrapper. /
+className?: string;
+/* Extra CSS classes on the morphing text container. /
+textClassName?: string;
+/* Extra CSS classes on the subtext element. */
+subtextClassName?: string;
+}
+// ─── Component ──────────────────────────────────────────────────────────────
+export function MorphText({
+words = ["CREATE", "DESIGN", "DEVELOP"],
+interval = 3000,
+subtext,
+fontSize = "clamp(3rem, 15vw, 10rem)",
+fontFamily = '"Space Grotesk", sans-serif',
+className,
+textClassName,
+subtextClassName,
+}: MorphTextProps) {
+// Unique ID so multiple instances don't share filter IDs
+const uid = useId().replace(/:/g, "");
+const filterId = morph-threshold-${uid};
+const totalDuration = (interval / 1000) * words.length; // seconds
+const wordDuration = interval / 1000;
+// Build per-word keyframe + delay styles
+const wordStyles = words.map((_, i) => ({
+animationDelay: ${i * wordDuration}s,
+animationDuration: ${totalDuration}s,
+}));
+return (
+<div className={cn("morph-text-root relative flex flex-col items-center", className)}>
+{/* ── Threshold SVG filter (hidden) ─────────────────────────── */}
+<svg
+aria-hidden="true"
+focusable="false"
+style={{ position: "absolute", width: 0, height: 0, pointerEvents: "none" }}
+>
+<defs>
+<filter id={filterId}>
+<feColorMatrix
+in="SourceGraphic"
+type="matrix"
+values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 25 -9"
+result="goo"
+/>
+<feComposite in="SourceGraphic" in2="goo" operator="atop" />
+</filter>
+</defs>
+</svg>
+Code
+{/* ── Morphing word container ────────────────────────────────── */}
+  <div
+    className={cn("morph-text-container relative select-none", textClassName)}
+    style={{
+      fontSize,
+      fontWeight: 700,
+      filter: `url(#${filterId})`,
+      fontFamily,
+    }}
+  >
+    {/* word rotator */}
+    <div
+      className="morph-word-rotator relative flex items-center justify-center"
+      style={{ height: "1.2em", minWidth: "14ch" }}
+    >
+      {words.map((word, i) => (
+        <span
+          key={`${word}-${i}`}
+          className="morph-word absolute"
+          style={{
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            opacity: 0,
+            whiteSpace: "nowrap",
+            animationName: "morph-word-rotate",
+            animationTimingFunction: "ease-in-out",
+            animationIterationCount: "infinite",
+            animationFillMode: "both",
+            ...wordStyles[i],
+          }}
+        >
+          {word}
+        </span>
+      ))}
+    </div>
+  </div>
+
+  {/* ── Optional subtext ──────────────────────────────────────── */}
+  {subtext && (
+    <p
+      className={cn(
+        "morph-subtext mt-8 uppercase tracking-[0.2em] text-[#888]",
+        subtextClassName
+      )}
+      style={{
+        fontSize: "1.2rem",
+        opacity: 0,
+        animation: "morph-fade-up 1s ease-out 1s forwards",
+        fontFamily,
+      }}
+    >
+      {subtext}
+    </p>
+  )}
+
+  {/* ── Scoped keyframes ──────────────────────────────────────── */}
+  <style>{`
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap');
+
+    @keyframes morph-word-rotate {
+      0% {
+        opacity: 0;
+        filter: blur(20px);
+        transform: translate(-50%, -50%) scale(0.8);
+      }
+      5% {
+        opacity: 0.5;
+        filter: blur(10px);
+      }
+      15%, 35% {
+        opacity: 1;
+        filter: blur(0px);
+        transform: translate(-50%, -50%) scale(1);
+      }
+      45% {
+        opacity: 0.5;
+        filter: blur(10px);
+      }
+      50%, 100% {
+        opacity: 0;
+        filter: blur(20px);
+        transform: translate(-50%, -50%) scale(1.2);
+      }
+    }
+
+    @keyframes morph-fade-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  `}</style>
+</div>
+);
+}
+export default MorphText;
+Installation
+CLI
+Manual
+Run the following command
+Copy
+npx shadcn@latest add https://raw.githubusercontent.com/Ashutoshx11/VengeanceUI/main/public/r/morph-text.json
+Usage
+code
+import { MorphText } from "@/components/ui/morph-text"
+// Default — cycles CREATE / DESIGN / DEVELOP
+export function MyHero() {
+return (
+<MorphText subtext="The Art of Code" />
+)
+}
+// Custom words and interval
+export function CustomMorph() {
+return (
+<MorphText
+words={["INNOVATE", "BUILD", "SHIP"]}
+interval={2500}
+subtext="Move fast. Break things."
+fontSize="clamp(2rem, 10vw, 8rem)"
+/>
+)
+}
+Flip Text
+Character flip text animation
+Preview
+Code
+npx shadcn@latest add https://raw.githubusercontent.com/Ashutoshx11/VengeanceUI/main/public/r/flip-text.json
+Copy
+flip-text.tsx
+Copy
+"use client";
+import React, { useMemo } from "react";
+import { cn } from "@/lib/utils";
+interface FlipTextProps {
+/**
+* Additional CSS classes for the wrapper
+*/
+className?: string;
+Code
+/**
+ * The text content to animate (will be split by spaces)
+ */
+children: string;
+
+/**
+ * Duration of the flip animation in seconds
+ * @default 2.2
+ */
+duration?: number;
+
+/**
+ * Initial delay before animation starts in seconds
+ * @default 0
+ */
+delay?: number;
+
+/**
+ * Whether the animation should loop infinitely
+ * @default true
+ */
+loop?: boolean;
+
+/**
+ * Custom separator for splitting text (default is space)
+ * @default " "
+ */
+separator?: string;
+
+/**
+ * Whether all characters should animate together (no stagger)
+ * @default false
+ */
+together?: boolean;
+}
+export function FlipText({
+className,
+children,
+duration = 2.2,
+delay = 0,
+loop = true,
+separator = " ",
+together = false,
+}: FlipTextProps) {
+const words = useMemo(() => children.split(separator), [children, separator]);
+const totalChars = children.length;
+Code
+// Calculate character index for each position
+const getCharIndex = (wordIndex: number, charIndex: number) => {
+    let index = 0;
+    for (let i = 0; i < wordIndex; i++) {
+        index += words[i].length + (separator === " " ? 1 : separator.length);
+    }
+    return index + charIndex;
+};
+
+return (
+    <div
+        className={cn(
+            "flip-text-wrapper inline-block leading-none",
+            className
+        )}
+        style={{ perspective: "1000px" }}
+    >
+        {words.map((word, wordIndex) => {
+            const chars = word.split("");
+
+            return (
+                <span
+                    key={wordIndex}
+                    className="word inline-block whitespace-nowrap"
+                    style={{ transformStyle: "preserve-3d" }}
+                >
+                    {chars.map((char, charIndex) => {
+                        const currentGlobalIndex = getCharIndex(wordIndex, charIndex);
+
+                        // Calculate delay - if together, use same delay for all
+                        let calculatedDelay = delay;
+                        if (!together) {
+                            const normalizedIndex = currentGlobalIndex / totalChars;
+                            const sineValue = Math.sin(normalizedIndex * (Math.PI / 2));
+                            calculatedDelay = sineValue * (duration * 0.25) + delay;
+                        }
+
+                        return (
+                            <span
+                                key={charIndex}
+                                className="flip-char inline-block relative"
+                                data-char={char}
+                                style={
+                                    {
+                                        "--flip-duration": `${duration}s`,
+                                        "--flip-delay": `${calculatedDelay}s`,
+                                        "--flip-iteration": loop ? "infinite" : "1",
+                                        transformStyle: "preserve-3d",
+                                    } as React.CSSProperties
+                                }
+                            >
+                                {char}
+                            </span>
+                        );
+                    })}
+                    {separator === " " && wordIndex < words.length - 1 && (
+                        <span className="whitespace inline-block">&nbsp;</span>
+                    )}
+                    {separator !== " " && wordIndex < words.length - 1 && (
+                        <span className="separator inline-block">{separator}</span>
+                    )}
+                </span>
+            );
+        })}
+    </div>
+);
+}
+export default FlipText;
+Installation
+CLI
+Manual
+Run the following command
+Copy
+npx shadcn@latest add https://raw.githubusercontent.com/Ashutoshx11/VengeanceUI/main/public/r/flip-text.json
+Usage
+code
+import { FlipText } from "@/components/ui/flip-text"
+export default function Example() {
+return (
+<FlipText className="text-4xl font-bold">
+Your amazing text here
+</FlipText>
+)
+}
+Text Loop
+A seamless text marquee that flows along curved SVG paths.
+Preview
+Code
+Copy for AI
+Install
+CLI
+Manual
+npm
+·
+shadcn
+npx shadcn@latest add @react-bits/TextLoop-JS-CSS
+Usage
+import TextLoop from './TextLoop';
+<TextLoop
+text="React ✦ Bits"
+shape="wave"
+speed={90}
+direction="forward"
+separator="✦"
+curviness={90}
+tilt={0}
+fontSize={46}
+fontWeight={800}
+letterSpacing={2}
+uppercase
+ribbon
+ribbonColor="#5227FF"
+ribbonWidth={86}
+edgeFade={0}
+cross={false}
+crossAngle={16}
+draggable={false}
+scrollBoost={0}
+outline={false}
+pauseOnHover
+outlineWidth={1.5}
+/>
+Expand snippet
+Code
+JavaScript
+Plain CSS
+'use client';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import './TextLoop.css';
+const VIEW_W = 1200;
+const VIEW_H = 520;
+const CX = VIEW_W / 2;
+const CY = VIEW_H / 2;
+const EDGE_PAD = 6;
+const FADE_STEPS = 8;
+const MAX_FLING = 2600;
+const MAX_BOOST = 1600;
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+const smootherstep = t => t * t * t * (t * (t * 6 - 15) + 10);
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+const wrap = (v, length) => ((v % length) + length) % length;
+const circleRadius = (curviness, ribbonWidth) =>
+Math.min(90 + Math.max(0, curviness) * 0.95, Math.max(20, CY - Math.max(0, ribbonWidth) / 2 - EDGE_PAD));
+const buildPath = (shape, curviness, ribbonWidth, mirrored = false) => {
+const c = Math.max(0, curviness);
+const room = Math.max(20, CY - Math.max(0, ribbonWidth) / 2 - EDGE_PAD);
+const flip = mirrored ? -1 : 1;
+switch (shape) {
+case 'circle': {
+const r = circleRadius(curviness, ribbonWidth);
+if (mirrored) {
+const rx = r * 1.22;
+const ry = r * 0.42;
+return M ${CX - rx} ${CY} A ${rx} ${ry} 0 1 1 ${CX + rx} ${CY} A ${rx} ${ry} 0 1 1 ${CX - rx} ${CY} Z;
+}
+return M ${CX - r} ${CY} A ${r} ${r} 0 1 1 ${CX + r} ${CY} A ${r} ${r} 0 1 1 ${CX - r} ${CY} Z;
+}
+case 'infinity': {
+const r = 150 + c * 1.4;
+const h = Math.min(60 + c * 0.95, room);
+return [
+M ${CX} ${CY},
+C ${CX + r * 0.55} ${CY - h} ${CX + r} ${CY - h} ${CX + r} ${CY},
+C ${CX + r} ${CY + h} ${CX + r * 0.55} ${CY + h} ${CX} ${CY},
+C ${CX - r * 0.55} ${CY - h} ${CX - r} ${CY - h} ${CX - r} ${CY},
+C ${CX - r} ${CY + h} ${CX - r * 0.55} ${CY + h} ${CX} ${CY},
+'Z'
+].join(' ');
+}
+case 'arch': {
+const rise = Math.min(120 + c * 1.1, room * 2) * flip;
+return M 120 ${CY + rise / 2} Q ${CX} ${CY - rise * 1.5} ${VIEW_W - 120} ${CY + rise / 2};
+}
+case 'line':
+return M -320 ${CY} L ${VIEW_W + 320} ${CY};
+case 'wave':
+default: {
+const a = Math.min(c * 2.2, room * 2) * flip;
+return M -320 ${CY} Q -160 ${CY - a} 0 ${CY} T 320 ${CY} T 640 ${CY} T 960 ${CY} T 1280 ${CY} T ${VIEW_W + 320} ${CY};
+}
+}
+};
+const buildFade = edgeFade => {
+const width = Math.min(1, Math.max(0, edgeFade)) * 0.3;
+if (width <= 0) return [];
+const stops = [];
+for (let i = 0; i <= FADE_STEPS; i++) {
+const t = i / FADE_STEPS;
+stops.push({ offset: t * width, opacity: smootherstep(t) });
+}
+for (let i = FADE_STEPS; i >= 0; i--) {
+const t = i / FADE_STEPS;
+stops.push({ offset: 1 - t * width, opacity: smootherstep(t) });
+}
+return stops;
+};
+const parseHex = value => {
+const match = /^#?([\da-f]{3}|[\da-f]{6})$/i.exec(String(value || '').trim());
+if (!match) return null;
+const hex = match[1].length === 3 ? match[1].replace(/./g, ch => ch + ch) : match[1];
+return [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+};
+const tint = (color, amount) => {
+const rgb = parseHex(color);
+if (!rgb) return color;
+return #${rgb .map(v => Math.round(v + (255 - v) * amount) .toString(16) .padStart(2, '0') ) .join('')};
+};
+const inkOn = color => {
+const rgb = parseHex(color);
+if (!rgb) return '#ffffff';
+const [r, g, b] = rgb.map(v => {
+const c = v / 255;
+return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+});
+return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? '#120f17' : '#ffffff';
+};
+const TextLoop = ({
+text = 'React ✦ Bits',
+shape = 'wave',
+path,
+speed = 90,
+direction = 'forward',
+separator = '✦',
+curviness = 90,
+tilt = 0,
+fontSize = 46,
+fontWeight = 800,
+letterSpacing = 2,
+uppercase = true,
+color,
+ribbon = true,
+ribbonColor = '#5227FF',
+ribbonWidth = 86,
+edgeFade = 0,
+pauseOnHover = true,
+cross = false,
+crossColor,
+crossAngle = 16,
+draggable = false,
+scrollBoost = 0,
+outline = false,
+outlineWidth = 1.5,
+className = '',
+style = {}
+}) => {
+const rootRef = useRef(null);
+const svgRef = useRef(null);
+const pathRef = useRef(null);
+const crossPathRef = useRef(null);
+const measureRef = useRef(null);
+const headRef = useRef(null);
+const tailRef = useRef(null);
+const crossHeadRef = useRef(null);
+const crossTailRef = useRef(null);
+const progressRef = useRef(0);
+const [metrics, setMetrics] = useState({ length: 0, reps: 1, crossLength: 0, crossReps: 1 });
+const rawId = useId();
+const pathId = text-loop-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')};
+const crossId = ${pathId}-cross;
+const fadeId = ${pathId}-fade;
+const maskId = ${pathId}-mask;
+const shadowId = ${pathId}-shadow;
+const underId = ${pathId}-under;
+const custom = Boolean(path);
+const d = useMemo(() => path || buildPath(shape, curviness, ribbonWidth), [path, shape, curviness, ribbonWidth]);
+const crossD = useMemo(() => {
+if (!cross) return '';
+if (path) return path;
+return buildPath(shape, curviness, ribbonWidth, shape === 'wave' || shape === 'arch' || shape === 'circle');
+}, [cross, path, shape, curviness, ribbonWidth]);
+const fade = useMemo(() => buildFade(edgeFade), [edgeFade]);
+const fill = color || (ribbon ? '#ffffff' : 'currentColor');
+const half = cross ? crossAngle / 2 : 0;
+const mainAngle = tilt + half;
+const crossAngleDeg = tilt - half;
+const mainTransform = mainAngle ? rotate(${mainAngle} ${CX} ${CY}) : undefined;
+const crossTransform = crossAngleDeg ? rotate(${crossAngleDeg} ${CX} ${CY}) : undefined;
+const crossTape = crossColor || tint(ribbonColor, 0.62);
+const crossFill = ribbon ? inkOn(crossTape) : crossColor || 'currentColor';
+const crossDim = !ribbon && !crossColor ? 0.45 : 1;
+const unit = useMemo(() => {
+const base = uppercase ? String(text).toUpperCase() : String(text);
+const gap = separator ? \u00A0${separator}\u00A0 : '\u00A0\u00A0\u00A0';
+return ${base}${gap};
+}, [text, separator, uppercase]);
+const textStyle = useMemo(
+() => ({ fontSize: ${fontSize}px, fontWeight, letterSpacing: ${letterSpacing}px }),
+[fontSize, fontWeight, letterSpacing]
+);
+useIsomorphicLayoutEffect(() => {
+const pathEl = pathRef.current;
+const measureEl = measureRef.current;
+if (!pathEl || !measureEl) return undefined;
+Code
+let cancelled = false;
+
+const measure = () => {
+  if (cancelled) return;
+  let length = 0;
+  let unitWidth = 0;
+  let crossLength = 0;
+  try {
+    length = pathEl.getTotalLength();
+    unitWidth = measureEl.getComputedTextLength();
+    crossLength = crossPathRef.current ? crossPathRef.current.getTotalLength() : 0;
+  } catch {
+    return;
+  }
+  if (!length) return;
+
+  const repsFor = total => (unitWidth > 0 ? Math.max(1, Math.round(total / unitWidth)) : 1);
+  const next = { length, reps: repsFor(length), crossLength, crossReps: repsFor(crossLength) };
+  setMetrics(prev =>
+    prev.length === next.length &&
+    prev.reps === next.reps &&
+    prev.crossLength === next.crossLength &&
+    prev.crossReps === next.crossReps
+      ? prev
+      : next
+  );
+};
+
+measure();
+if (typeof document !== 'undefined' && document.fonts?.ready) {
+  document.fonts.ready.then(measure).catch(() => {});
+}
+
+return () => {
+  cancelled = true;
+};
+}, [d, crossD, unit, fontSize, fontWeight, letterSpacing]);
+useIsomorphicLayoutEffect(() => {
+const { length, crossLength } = metrics;
+const head = headRef.current;
+const tail = tailRef.current;
+const root = rootRef.current;
+const svg = svgRef.current;
+if (!head || !tail || !root || !svg || !length) return undefined;
+Code
+const crossHead = crossHeadRef.current;
+const crossTail = crossTailRef.current;
+const crossPaths = cross && crossHead && crossTail && crossLength > 0 ? [crossHead, crossTail] : null;
+
+let travel = progressRef.current * length;
+const apply = () => {
+  const offset = wrap(travel, length);
+  progressRef.current = offset / length;
+  head.setAttribute('startOffset', String(offset));
+  tail.setAttribute('startOffset', String(offset - length));
+  if (crossPaths) {
+    const crossOffset = wrap(-travel, crossLength);
+    crossPaths[0].setAttribute('startOffset', String(crossOffset));
+    crossPaths[1].setAttribute('startOffset', String(crossOffset - crossLength));
+  }
+};
+apply();
+
+const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+const sign = direction === 'reverse' ? -1 : 1;
+const base = reduced ? 0 : Math.max(0, speed) * sign;
+const hover = { scale: 1 };
+const angle = (mainAngle * Math.PI) / 180;
+const circular = !custom && shape === 'circle';
+const radius = circleRadius(curviness, ribbonWidth);
+const boosting = scrollBoost > 0 && !reduced;
+
+let fling = 0;
+let boost = 0;
+let scrollVelocity = 0;
+let scrollAt = 0;
+let scrollPos = 0;
+let scrollSource = null;
+let dragging = false;
+let pointerId = null;
+let lastX = 0;
+let lastY = 0;
+let lastT = 0;
+let velocity = 0;
+let center = { x: 0, y: 0 };
+let running = false;
+
+const tick = (_, deltaMs) => {
+  if (dragging) return;
+  const dt = Math.min(0.05, deltaMs / 1000);
+  fling *= Math.exp(-dt / 0.55);
+  if (boosting) {
+    if (performance.now() - scrollAt > 90) scrollVelocity *= Math.exp(-dt / 0.12);
+    const target = clamp(scrollVelocity * scrollBoost * 0.35 * sign, -MAX_BOOST, MAX_BOOST);
+    boost += (target - boost) * (1 - Math.exp(-dt / 0.18));
+  }
+  const v = base * hover.scale + fling + boost;
+  if (Math.abs(v) < 0.01) return;
+  travel += v * dt;
+  apply();
+};
+
+const start = () => {
+  if (running || reduced) return;
+  running = true;
+  gsap.ticker.add(tick);
+};
+const stop = () => {
+  if (!running) return;
+  running = false;
+  gsap.ticker.remove(tick);
+};
+
+const glide = hovered =>
+  gsap.to(hover, {
+    scale: hovered ? 0 : 1,
+    duration: hovered ? 0.6 : 0.9,
+    ease: hovered ? 'power2.out' : 'power2.inOut',
+    overwrite: true
+  });
+const onEnter = event => {
+  if (event.pointerType !== 'touch') glide(true);
+};
+const onLeave = () => glide(false);
+
+const onDown = event => {
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  dragging = true;
+  pointerId = event.pointerId;
+  root.setPointerCapture?.(event.pointerId);
+  lastX = event.clientX;
+  lastY = event.clientY;
+  lastT = performance.now();
+  velocity = base * hover.scale + fling + boost;
+  const rect = svg.getBoundingClientRect();
+  center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  root.style.cursor = 'grabbing';
+};
+const onMove = event => {
+  if (!dragging || event.pointerId !== pointerId) return;
+  const now = performance.now();
+  let delta;
+  if (circular) {
+    let turn =
+      Math.atan2(event.clientY - center.y, event.clientX - center.x) -
+      Math.atan2(lastY - center.y, lastX - center.x);
+    if (turn > Math.PI) turn -= Math.PI * 2;
+    if (turn < -Math.PI) turn += Math.PI * 2;
+    delta = turn * radius;
+  } else {
+    const scale = VIEW_W / (svg.getBoundingClientRect().width || VIEW_W);
+    delta = ((event.clientX - lastX) * Math.cos(angle) + (event.clientY - lastY) * Math.sin(angle)) * scale;
+  }
+  travel += delta;
+  apply();
+  const dt = Math.max(1, now - lastT) / 1000;
+  velocity = velocity * 0.6 + (delta / dt) * 0.4;
+  lastX = event.clientX;
+  lastY = event.clientY;
+  lastT = now;
+};
+const onUp = event => {
+  if (!dragging || event.pointerId !== pointerId) return;
+  dragging = false;
+  pointerId = null;
+  root.style.cursor = '';
+  if (reduced) return;
+  const release = performance.now() - lastT > 90 ? 0 : clamp(velocity, -MAX_FLING, MAX_FLING);
+  fling = release - (base * hover.scale + boost);
+};
+
+const onScroll = event => {
+  const source = event.target;
+  const isPage = source === document || source === document.documentElement || source === document.body;
+  if (!isPage && !(source instanceof Node && source.contains(root))) return;
+  const pos = isPage ? window.scrollY : source.scrollTop;
+  const now = performance.now();
+  if (source !== scrollSource || now - scrollAt > 200) {
+    scrollSource = source;
+    scrollPos = pos;
+    scrollAt = now;
+    return;
+  }
+  const instant = (pos - scrollPos) / (Math.max(8, now - scrollAt) / 1000);
+  scrollVelocity = scrollVelocity * 0.5 + instant * 0.5;
+  scrollPos = pos;
+  scrollAt = now;
+};
+
+if (pauseOnHover) {
+  root.addEventListener('pointerenter', onEnter);
+  root.addEventListener('pointerleave', onLeave);
+}
+if (draggable) {
+  root.addEventListener('pointerdown', onDown);
+  root.addEventListener('pointermove', onMove);
+  root.addEventListener('pointerup', onUp);
+  root.addEventListener('pointercancel', onUp);
+}
+if (boosting) window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+
+const observer =
+  typeof IntersectionObserver !== 'undefined'
+    ? new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) start();
+        else stop();
+      })
+    : null;
+if (observer) observer.observe(root);
+else start();
+
+return () => {
+  observer?.disconnect();
+  stop();
+  gsap.killTweensOf(hover);
+  root.style.cursor = '';
+  root.removeEventListener('pointerenter', onEnter);
+  root.removeEventListener('pointerleave', onLeave);
+  root.removeEventListener('pointerdown', onDown);
+  root.removeEventListener('pointermove', onMove);
+  root.removeEventListener('pointerup', onUp);
+  root.removeEventListener('pointercancel', onUp);
+  window.removeEventListener('scroll', onScroll, { capture: true });
+};
+}, [
+metrics,
+speed,
+direction,
+pauseOnHover,
+draggable,
+scrollBoost,
+cross,
+custom,
+shape,
+mainAngle,
+curviness,
+ribbonWidth
+]);
+const loopText = unit.repeat(metrics.reps);
+const crossText = unit.repeat(metrics.crossReps);
+const fitLength = metrics.length || undefined;
+const crossFit = metrics.crossLength || undefined;
+const paint = (ink, opacity) =>
+outline
+? {
+fill: 'none',
+stroke: ink,
+strokeOpacity: opacity,
+strokeWidth: outlineWidth,
+strokeLinejoin: 'round'
+}
+: { fill: ink, fillOpacity: opacity };
+const mainPaint = paint(fill, 1);
+const crossPaint = paint(crossFill, crossDim);
+return (
+<div
+ref={rootRef}
+className={text-loop ${draggable ? 'text-loop--draggable' : ''} ${className}.trim()}
+style={style}
+>
+<svg
+ref={svgRef}
+className="text-loop-svg"
+viewBox={0 0 ${VIEW_W} ${VIEW_H}}
+preserveAspectRatio="xMidYMid meet"
+role="img"
+aria-label={text}
+>
+<defs>
+{fade.length > 0 && (
+<linearGradient id={fadeId} x1="0" y1="0" x2="1" y2="0">
+{fade.map((stop, i) => (
+<stop key={i} offset={stop.offset} stopColor="#ffffff" stopOpacity={stop.opacity} />
+))}
+</linearGradient>
+)}
+{fade.length > 0 && (
+<mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW_W} height={VIEW_H}>
+<rect width={VIEW_W} height={VIEW_H} fill={url(#${fadeId})} />
+</mask>
+)}
+{cross && ribbon && (
+<filter
+id={shadowId}
+filterUnits="userSpaceOnUse"
+x={-VIEW_W}
+y={-VIEW_H}
+width={VIEW_W * 3}
+height={VIEW_H * 3}
+>
+<feGaussianBlur stdDeviation={Math.max(4, ribbonWidth * 0.11)} />
+</filter>
+)}
+{cross && ribbon && (
+<mask
+id={underId}
+maskUnits="userSpaceOnUse"
+x={-VIEW_W}
+y={-VIEW_H}
+width={VIEW_W * 3}
+height={VIEW_H * 3}
+>
+<g transform={crossTransform}>
+<path
+d={crossD}
+fill="none"
+stroke="#ffffff"
+strokeWidth={ribbonWidth}
+strokeLinecap="round"
+strokeLinejoin="round"
+/>
+</g>
+</mask>
+)}
+</defs>
+Code
+<text ref={measureRef} className="text-loop-measure" style={textStyle} aria-hidden="true">
+      {unit}
+    </text>
+
+    <g mask={fade.length > 0 ? `url(#${maskId})` : undefined}>
+      {cross && (
+        <g transform={crossTransform}>
+          <path
+            ref={crossPathRef}
+            id={crossId}
+            d={crossD}
+            fill="none"
+            stroke={ribbon ? crossTape : 'none'}
+            strokeWidth={ribbon ? ribbonWidth : 0}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          <text
+            className="text-loop-text"
+            style={textStyle}
+            {...crossPaint}
+            dominantBaseline="central"
+            aria-hidden="true"
+            textLength={crossFit}
+            lengthAdjust="spacing"
+          >
+            <textPath ref={crossHeadRef} href={`#${crossId}`} startOffset={0}>
+              {crossText}
+            </textPath>
+          </text>
+
+          <text
+            className="text-loop-text"
+            style={textStyle}
+            {...crossPaint}
+            dominantBaseline="central"
+            aria-hidden="true"
+            textLength={crossFit}
+            lengthAdjust="spacing"
+          >
+            <textPath ref={crossTailRef} href={`#${crossId}`} startOffset={0}>
+              {crossText}
+            </textPath>
+          </text>
+        </g>
+      )}
+
+      {cross && ribbon && (
+        <g mask={`url(#${underId})`}>
+          <g filter={`url(#${shadowId})`} transform={`translate(0 ${Math.max(4, ribbonWidth * 0.08)})`}>
+            <g transform={mainTransform}>
+              <path
+                d={d}
+                fill="none"
+                stroke="#000000"
+                strokeOpacity={0.42}
+                strokeWidth={ribbonWidth}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+          </g>
+        </g>
+      )}
+
+      <g transform={mainTransform}>
+        <path
+          ref={pathRef}
+          id={pathId}
+          d={d}
+          fill="none"
+          stroke={ribbon ? ribbonColor : 'none'}
+          strokeWidth={ribbon ? ribbonWidth : 0}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        <text
+          className="text-loop-text"
+          style={textStyle}
+          {...mainPaint}
+          dominantBaseline="central"
+          aria-hidden="true"
+          textLength={fitLength}
+          lengthAdjust="spacing"
+        >
+          <textPath ref={headRef} href={`#${pathId}`} startOffset={0}>
+            {loopText}
+          </textPath>
+        </text>
+
+        <text
+          className="text-loop-text"
+          style={textStyle}
+          {...mainPaint}
+          dominantBaseline="central"
+          aria-hidden="true"
+          textLength={fitLength}
+          lengthAdjust="spacing"
+        >
+          <textPath ref={tailRef} href={`#${pathId}`} startOffset={0}>
+            {loopText}
+          </textPath>
+        </text>
+      </g>
+    </g>
+  </svg>
+</div>
+);
+};
+export default TextLoop;
+Expand snippet
+CSS
+.text-loop {
+position: relative;
+width: 100%;
+overflow: hidden;
+}
+.text-loop--draggable {
+cursor: grab;
+touch-action: pan-y;
+}
+.text-loop-svg {
+display: block;
+width: 100%;
+height: auto;
+}
+.text-loop-text {
+user-select: none;
+}
+.text-loop-measure {
+visibility: hidden;
+pointer-events: none;
+}
+Scroll Float
+Text gently floats / parallax shifts on scroll.
+Preview
+Code
+Copy for AI
+Install
+CLI
+Manual
+npm
+·
+shadcn
+npx shadcn@latest add @react-bits/ScrollFloat-JS-CSS
+Usage
+import ScrollFloat from './ScrollFloat';
+<ScrollFloat
+effect="float"
+splitBy="chars"
+direction="up"
+order="start"
+fromColor="currentColor"
+animationDuration={1}
+ease="back.inOut(2)"
+scrollStart="center bottom+=50%"
+scrollEnd="bottom bottom-=40%"
+stagger={0.03}
+distance={120}
+stretch={2.3}
+smoothing={0}
+React Bits
+</ScrollFloat>
+Code
+JavaScript
+Plain CSS
+'use client';
+import { Children, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import './ScrollFloat.css';
+gsap.registerPlugin(ScrollTrigger);
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+const clampToScroll = position =>
+typeof position === 'string' && !position.startsWith('clamp(') ? clamp(${position}) : position;
+const clamp01 = value => Math.min(Math.max(value, 0), 1);
+const smoothstep = (from, to, value) => {
+const k = clamp01((value - from) / (to - from));
+return k * k * (3 - 2 * k);
+};
+const random = (index, salt) => {
+const value = Math.sin((index + 1) * 12.9898 + salt * 78.233) * 43758.5453;
+return value - Math.floor(value);
+};
+const getDelays = (count, order, stagger) => {
+const middle = (count - 1) / 2;
+const ranks = Array.from({ length: count }, (, index) => {
+if (order === 'end') return count - 1 - index;
+if (order === 'center') return Math.abs(index - middle);
+if (order === 'edges') return middle - Math.abs(index - middle);
+return index;
+});
+if (order === 'random') {
+const shuffled = ranks.map((, index) => index).sort((a, b) => random(a, 9) - random(b, 9));
+shuffled.forEach((target, rank) => {
+ranks[target] = rank;
+});
+}
+const first = Math.min(...ranks);
+return ranks.map(rank => (rank - first) * Math.max(0, stagger));
+};
+const ScrollFloat = ({
+children,
+scrollContainerRef,
+containerClassName = '',
+textClassName = '',
+effect = 'float',
+splitBy = 'chars',
+direction = 'up',
+order = 'start',
+fromColor = 'currentColor',
+animationDuration = 1,
+ease = 'back.inOut(2)',
+scrollStart = 'center bottom+=50%',
+scrollEnd = 'bottom bottom-=40%',
+stagger = 0.03,
+distance = 120,
+stretch = 2.3,
+smoothing = 0
+}) => {
+const containerRef = useRef(null);
+const textRef = useRef(null);
+const text = useMemo(() => {
+const parts = Children.toArray(children);
+return parts.every(part => typeof part === 'string' || typeof part === 'number') ? parts.join('') : null;
+}, [children]);
+const shiftColor = fromColor && fromColor !== 'currentColor' ? fromColor : null;
+const shiftStyle = useMemo(
+() =>
+shiftColor
+? { color: color-mix(in oklab, ${shiftColor} calc(var(--scroll-float-mix, 0) * 100%), currentColor) }
+: undefined,
+[shiftColor]
+);
+const splitText = useMemo(() => {
+if (text === null) return null;
+return text.split(/(\s+)/).map((word, wordIndex) =>
+word.trim() === '' ? (
+word
+) : (
+<span className="scroll-float-word" key={wordIndex}>
+{Array.from(word).map((char, charIndex) => (
+<span className="scroll-float-char" key={charIndex} style={shiftStyle}>
+{char}
+</span>
+))}
+</span>
+)
+);
+}, [text, shiftStyle]);
+const [mounted, setMounted] = useState(false);
+useEffect(() => setMounted(true), []);
+useIsomorphicLayoutEffect(() => {
+const el = containerRef.current;
+const textEl = textRef.current;
+if (!el || !textEl) return;
+if (scrollContainerRef && !scrollContainerRef.current) return;
+Code
+const scroller = scrollContainerRef?.current || window;
+const pieces = el.querySelectorAll(splitBy === 'words' ? '.scroll-float-word' : '.scroll-float-char');
+const targets = pieces.length ? Array.from(pieces) : [textEl];
+const indexOf = new Map(targets.map((target, index) => [target, index]));
+const at = fn => (_, target) => fn(indexOf.get(target) ?? 0);
+const middle = (targets.length - 1) / 2;
+const edge = index => (middle > 0 ? (index - middle) / middle : 0);
+const delays = getDelays(targets.length, order, stagger);
+const sign = direction === 'down' ? -1 : 1;
+const reach = Math.max(0, Number(distance) || 0) / 120;
+const squeeze = stretch > 0 ? stretch ** -0.43 : 1;
+const baseEase = gsap.parseEase(ease) || (p => p);
+const timing = p => clamp01(baseEase(p));
+const size = () => parseFloat(getComputedStyle(textEl).fontSize) || 16;
+const swell = p => {
+  const t = timing(p);
+  return 1 - Math.cos(t * Math.PI * 2.5) * Math.pow(1 - t, 2.6);
+};
+const sway = p => {
+  const t = timing(p);
+  return Math.sin(t * Math.PI * 2.5) * Math.pow(1 - t, 2.6);
+};
+const mm = gsap.matchMedia();
+
+mm.add('(prefers-reduced-motion: no-preference)', () => {
+  const timeline = gsap.timeline({
+    scrollTrigger: {
+      trigger: el,
+      scroller,
+      start: scrollStart,
+      end: clampToScroll(scrollEnd),
+      scrub: smoothing > 0 ? smoothing : true,
+      invalidateOnRefresh: true
+    }
+  });
+  const add = (fromVars, toVars) => {
+    gsap.set(targets, { willChange: 'opacity, transform', ...fromVars });
+    return timeline.fromTo(
+      targets,
+      { willChange: 'opacity, transform', ...fromVars },
+      { duration: animationDuration, stagger: index => delays[index] || 0, ...toVars },
+      0
+    );
+  };
+
+  if (effect === 'flip') {
+    add(
+      {
+        rotationX: -90 * sign,
+        transformPerspective: () => size() * 4,
+        transformOrigin: () => `50% 50% ${(-size() * 0.55 * reach).toFixed(2)}`,
+        backfaceVisibility: 'hidden'
+      },
+      { ease, rotationX: 0 }
+    );
+    add({ opacity: 0 }, { ease: p => smoothstep(0.05, 0.55, timing(p)), opacity: 1 });
+  } else if (effect === 'scatter') {
+    add(
+      {
+        x: at(index => ((random(index, 1) * 2 - 1) * 1.3 - edge(index) * 0.9) * size() * reach),
+        y: at(index => sign * (0.35 + random(index, 2)) * size() * 1.1 * reach),
+        rotation: at(index => (random(index, 3) < 0.5 ? -1 : 1) * (40 + random(index, 4) * 120)),
+        scale: at(index => 0.35 + random(index, 5) * 0.9),
+        transformOrigin: '50% 50%'
+      },
+      { ease, x: 0, y: 0, rotation: 0, scale: 1 }
+    );
+    add({ opacity: 0 }, { ease: p => smoothstep(0, 0.4, timing(p)), opacity: 1 });
+  } else if (effect === 'blur') {
+    add(
+      {
+        willChange: 'opacity, transform, filter',
+        opacity: 0,
+        y: () => sign * size() * 0.3 * reach,
+        scale: 1.45,
+        filter: () => `blur(${(size() * 0.2).toFixed(2)}px)`,
+        transformOrigin: '50% 50%'
+      },
+      { ease, opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+    );
+  } else if (effect === 'wave') {
+    add(
+      {
+        yPercent: 120 * reach * sign,
+        scaleY: stretch,
+        scaleX: squeeze,
+        transformOrigin: sign > 0 ? '50% 100%' : '50% 0%'
+      },
+      { ease: swell, yPercent: 0, scaleY: 1, scaleX: 1 }
+    );
+    add({ rotation: 0 }, { ease: sway, rotation: -16 * sign });
+    add({ opacity: 0 }, { ease: p => clamp01(timing(p) * 2.5), opacity: 1 });
+  } else {
+    add(
+      {
+        opacity: 0,
+        yPercent: 120 * reach * sign,
+        scaleY: stretch,
+        scaleX: squeeze,
+        transformOrigin: sign > 0 ? '50% 0%' : '50% 100%'
+      },
+      { ease, opacity: 1, yPercent: 0, scaleY: 1, scaleX: 1 }
+    );
+  }
+
+  if (shiftColor) {
+    add({ '--scroll-float-mix': 1 }, { ease: p => smoothstep(0.5, 1, timing(p)), '--scroll-float-mix': 0 });
+  }
+});
+
+return () => mm.revert();
+}, [
+mounted,
+scrollContainerRef,
+text,
+effect,
+splitBy,
+direction,
+order,
+shiftColor,
+animationDuration,
+ease,
+scrollStart,
+scrollEnd,
+stagger,
+distance,
+stretch,
+smoothing
+]);
+return (
+<h2
+ref={containerRef}
+className={scroll-float ${effect === 'float' ? '' : 'scroll-float--open'} ${containerClassName}}
+>
+{text !== null && <span className="scroll-float-sr">{text}</span>}
+<span
+ref={textRef}
+className={scroll-float-text ${textClassName}}
+style={text === null ? shiftStyle : undefined}
+aria-hidden={text !== null ? true : undefined}
+>
+{splitText ?? children}
+</span>
+</h2>
+);
+};
+export default ScrollFloat;
+Expand snippet
+CSS
+.scroll-float {
+margin: 20px 0;
+overflow: hidden;
+}
+.scroll-float--open {
+overflow: visible;
+overflow-x: clip;
+}
+.scroll-float-text {
+display: inline-block;
+font-size: clamp(1.6rem, 8vw, 10rem);
+font-weight: 900;
+text-align: center;
+line-height: 1.5;
+}
+.scroll-float-word {
+display: inline-block;
+white-space: nowrap;
+}
+.scroll-float-char {
+display: inline-block;
+}
+.scroll-float-sr {
+position: absolute;
+width: 1px;
+height: 1px;
+padding: 0;
+margin: -1px;
+overflow: hidden;
+clip: rect(0, 0, 0, 0);
+white-space: nowrap;
+border: 0;
+}
+Scroll Reveal
+Text gently unblurs and reveals on scroll.
+Preview
+Code
+Copy for AI
+Install
+CLI
+Manual
+npm
+·
+shadcn
+npx shadcn@latest add @react-bits/ScrollReveal-JS-CSS
+Usage
+import ScrollReveal from './ScrollReveal';
+<ScrollReveal
+highlightColor=""
+mode="scrub"
+splitBy="words"
+effect="fade"
+stagger={0.05}
+duration={0.8}
+smoothing={0}
+baseOpacity={0.1}
+baseRotation={3}
+baseOffset={0}
+enableBlur
+blurStrength={4}
+When does a man die? When he is hit by a bullet? No! When he suffers a disease?
+No! When he ate a soup made out of a poisonous mushroom?
+No! A man dies when he is forgotten!
+</ScrollReveal>
+Code
+JavaScript
+Plain CSS
+'use client';
+import { Children, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import './ScrollReveal.css';
+gsap.registerPlugin(ScrollTrigger);
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+const SCRUB_SPAN = 0.5;
+const RISE_MASK = 'inset(-1em -1em -0.15em -1em)';
+const clampToScroll = position =>
+typeof position === 'string' && !position.startsWith('clamp(') ? clamp(${position}) : position;
+const clamp01 = value => Math.min(Math.max(value, 0), 1);
+const smooth = value => value * value * (3 - 2 * value);
+const easeOut = value => 1 - Math.pow(1 - value, 3);
+const easeBack = (value, overshoot) => {
+const shifted = value - 1;
+return 1 + (overshoot + 1) * shifted * shifted * shifted + overshoot * shifted * shifted;
+};
+const glowAt = t => (t <= 0 || t >= 1 ? 0 : t < 0.35 ? smooth(t / 0.35) : 1 - smooth((t - 0.35) / 0.65));
+const paintPiece = (piece, t, look) => {
+let reveal = t;
+let fadeIn = t;
+let motion = '';
+if (look.effect === 'rise') {
+reveal = easeOut(t);
+fadeIn = clamp01(reveal * 1.25);
+if (reveal < 1) {
+motion = look.masked
+? translateY(${((1 - reveal) * 100).toFixed(2)}%) translateY(${((1 - reveal) * 0.2).toFixed(3)}em)
+: translateY(${((1 - reveal) * 0.8).toFixed(3)}em);
+}
+} else if (look.effect === 'flip') {
+reveal = easeBack(t, 1.2);
+fadeIn = clamp01(t * 2);
+if (t < 1) motion = perspective(6em) rotateX(${((1 - reveal) * 90).toFixed(2)}deg);
+} else if (look.effect === 'scale') {
+reveal = easeBack(t, 1.6);
+fadeIn = clamp01(t * 1.6);
+if (t < 1) motion = scale(${(0.35 + 0.65 * reveal).toFixed(4)});
+}
+if (look.highlightColor) fadeIn = Math.max(fadeIn, clamp01(t / 0.35));
+const settle = clamp01(reveal);
+const lift = look.offset * (1 - settle);
+piece.style.opacity = t >= 1 ? '' : (look.baseOpacity + (1 - look.baseOpacity) * fadeIn).toFixed(3);
+piece.style.transform = [lift ? translateY(${lift.toFixed(2)}px) : '', motion].filter(Boolean).join(' ');
+piece.style.filter = look.blur && settle < 1 ? blur(${(look.blur * (1 - settle)).toFixed(2)}px) : '';
+if (look.highlightColor) {
+const glow = glowAt(t);
+piece.style.color =
+glow > 0.002 ? color-mix(in srgb, ${look.highlightColor} ${(glow * 100).toFixed(1)}%, currentColor) : '';
+}
+};
+const ScrollReveal = ({
+children,
+scrollContainerRef,
+enableBlur = true,
+baseOpacity = 0.1,
+baseRotation = 3,
+blurStrength = 4,
+baseOffset = 0,
+stagger = 0.05,
+smoothing = 0,
+splitBy = 'words',
+effect = 'fade',
+mode = 'scrub',
+duration = 0.8,
+highlightColor = '',
+containerClassName = '',
+textClassName = '',
+rotationEnd = 'bottom bottom',
+wordAnimationEnd = 'bottom bottom'
+}) => {
+const containerRef = useRef(null);
+const textRef = useRef(null);
+const text = useMemo(() => {
+const parts = Children.toArray(children);
+return parts.every(part => typeof part === 'string' || typeof part === 'number') ? parts.join('') : null;
+}, [children]);
+const splitText = useMemo(() => {
+if (text === null) return null;
+return text.split(/(\s+)/).map((word, index) =>
+word.trim() === '' ? (
+word
+) : (
+<span className="scroll-reveal-word" key={index}>
+{splitBy === 'chars' ? (
+Array.from(word).map((char, charIndex) => (
+<span className="scroll-reveal-piece" key={charIndex}>
+{char}
+</span>
+))
+) : (
+<span className="scroll-reveal-piece">{word}</span>
+)}
+</span>
+)
+);
+}, [text, splitBy]);
+const [mounted, setMounted] = useState(false);
+useEffect(() => setMounted(true), []);
+useIsomorphicLayoutEffect(() => {
+const el = containerRef.current;
+const textEl = textRef.current;
+if (!el || !textEl) return;
+if (scrollContainerRef && !scrollContainerRef.current) return;
+Code
+const scroller = scrollContainerRef?.current || window;
+const wrappers = Array.from(el.querySelectorAll('.scroll-reveal-word'));
+const pieces = wrappers.length ? Array.from(el.querySelectorAll('.scroll-reveal-piece')) : [textEl];
+const viewportHeight = () => (scroller instanceof HTMLElement ? scroller.clientHeight : window.innerHeight);
+const scrub = smoothing > 0 ? smoothing : true;
+const span = mode === 'enter' ? Math.max(0.05, duration) : SCRUB_SPAN;
+const gap = Math.max(0, stagger);
+const look = {
+  effect,
+  masked: effect === 'rise' && wrappers.length > 0,
+  baseOpacity,
+  blur: enableBlur ? blurStrength : 0,
+  offset: baseOffset,
+  highlightColor
+};
+const mm = gsap.matchMedia();
+
+mm.add('(prefers-reduced-motion: no-preference)', () => {
+  const order = pieces.map((_, index) => index);
+  const last = pieces.map(() => -1);
+  const state = { p: 0 };
+  let count = pieces.length;
+
+  const measure = () => {
+    if (splitBy !== 'lines' || !wrappers.length) return;
+    let line = -1;
+    let top = -Infinity;
+    wrappers.forEach((wrapper, index) => {
+      const next = wrapper.offsetTop;
+      if (Math.abs(next - top) > 2) {
+        line += 1;
+        top = next;
+      }
+      order[index] = line;
+    });
+    count = line + 1;
+  };
+
+  const total = () => span + Math.max(0, count - 1) * gap;
+
+  const render = () => {
+    const at = state.p * total();
+    pieces.forEach((piece, index) => {
+      const t = clamp01((at - order[index] * gap) / span);
+      if (t === last[index]) return;
+      last[index] = t;
+      paintPiece(piece, t, look);
+    });
+  };
+
+  measure();
+  pieces.forEach(piece => {
+    piece.style.willChange =
+      pieces.length > 80 ? '' : effect === 'fade' && !baseOffset ? 'opacity' : 'opacity, transform';
+    piece.style.transformOrigin = effect === 'flip' ? '50% 100%' : '';
+  });
+  if (look.masked) {
+    wrappers.forEach(wrapper => {
+      wrapper.style.clipPath = RISE_MASK;
+    });
+  }
+  render();
+
+  if (mode === 'enter') {
+    let played = false;
+    const play = () => {
+      if (played) return;
+      played = true;
+      gsap.to(state, { p: 1, duration: total(), ease: 'none', onUpdate: render });
+      if (baseRotation) gsap.to(el, { rotate: 0, duration: Math.min(total(), 1.4), ease: 'power3.out' });
+    };
+    const startAt = () => {
+      const view = viewportHeight();
+      const top =
+        el.getBoundingClientRect().top -
+        (scroller instanceof HTMLElement
+          ? scroller.getBoundingClientRect().top + scroller.clientTop - scroller.scrollTop
+          : -window.scrollY);
+      const raw = top - view + 0.2 * Math.min(el.offsetHeight, view);
+      return Math.min(raw, ScrollTrigger.maxScroll(scroller) - 1);
+    };
+    if (baseRotation) gsap.set(el, { transformOrigin: '0% 50%', rotate: baseRotation });
+    ScrollTrigger.create({
+      trigger: el,
+      scroller,
+      start: startAt,
+      onEnter: play,
+      onLeave: play,
+      onRefresh: self => {
+        if (self.progress > 0) play();
+      }
+    });
+  } else {
+    if (baseRotation) {
+      gsap.fromTo(
+        el,
+        { transformOrigin: '0% 50%', rotate: baseRotation },
+        {
+          ease: 'none',
+          rotate: 0,
+          scrollTrigger: {
+            trigger: el,
+            scroller,
+            start: 'top bottom',
+            end: clampToScroll(rotationEnd),
+            scrub
+          }
+        }
+      );
+    }
+    gsap.to(state, {
+      p: 1,
+      ease: 'none',
+      onUpdate: render,
+      scrollTrigger: {
+        trigger: el,
+        scroller,
+        start: () => `top bottom-=${0.2 * Math.min(el.offsetHeight, viewportHeight())}`,
+        end: clampToScroll(wordAnimationEnd),
+        scrub
+      }
+    });
+  }
+
+  const resizeObserver =
+    splitBy === 'lines' && typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          measure();
+          last.fill(-1);
+          render();
+        })
+      : null;
+  resizeObserver?.observe(textEl);
+
+  return () => {
+    resizeObserver?.disconnect();
+    pieces.forEach(piece => {
+      piece.style.opacity = '';
+      piece.style.transform = '';
+      piece.style.transformOrigin = '';
+      piece.style.filter = '';
+      piece.style.color = '';
+      piece.style.willChange = '';
+    });
+    wrappers.forEach(wrapper => {
+      wrapper.style.clipPath = '';
+    });
+  };
+});
+
+return () => mm.revert();
+}, [
+mounted,
+scrollContainerRef,
+text,
+splitBy,
+effect,
+mode,
+duration,
+highlightColor,
+enableBlur,
+baseOpacity,
+baseRotation,
+blurStrength,
+baseOffset,
+stagger,
+smoothing,
+rotationEnd,
+wordAnimationEnd
+]);
+return (
+<h2 ref={containerRef} className={scroll-reveal ${containerClassName}} aria-label={text ?? undefined}>
+<span
+ref={textRef}
+className={scroll-reveal-text ${textClassName}}
+aria-hidden={text === null ? undefined : true}
+>
+{splitText ?? children}
+</span>
+</h2>
+);
+};
+export default ScrollReveal;
+Expand snippet
+CSS
+.scroll-reveal {
+margin: 20px 0;
+}
+.scroll-reveal-text {
+display: block;
+font-size: clamp(1.6rem, 4vw, 3rem);
+line-height: 1.5;
+font-weight: 600;
+}
+.scroll-reveal-word,
+.scroll-reveal-piece {
+display: inline-block;
+}
+Scroll Reveal
+Text gently unblurs and reveals on scroll.
+Preview
+Code
+Copy for AI
+Install
+CLI
+Manual
+npm
+·
+shadcn
+npx shadcn@latest add @react-bits/ScrollReveal-JS-CSS
+Usage
+import ScrollReveal from './ScrollReveal';
+<ScrollReveal
+highlightColor=""
+mode="scrub"
+splitBy="words"
+effect="fade"
+stagger={0.05}
+duration={0.8}
+smoothing={0}
+baseOpacity={0.1}
+baseRotation={3}
+baseOffset={0}
+enableBlur
+blurStrength={4}
+When does a man die? When he is hit by a bullet? No! When he suffers a disease?
+No! When he ate a soup made out of a poisonous mushroom?
+No! A man dies when he is forgotten!
+</ScrollReveal>
+Code
+JavaScript
+Plain CSS
+'use client';
+import { Children, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import './ScrollReveal.css';
+gsap.registerPlugin(ScrollTrigger);
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+const SCRUB_SPAN = 0.5;
+const RISE_MASK = 'inset(-1em -1em -0.15em -1em)';
+const clampToScroll = position =>
+typeof position === 'string' && !position.startsWith('clamp(') ? clamp(${position}) : position;
+const clamp01 = value => Math.min(Math.max(value, 0), 1);
+const smooth = value => value * value * (3 - 2 * value);
+const easeOut = value => 1 - Math.pow(1 - value, 3);
+const easeBack = (value, overshoot) => {
+const shifted = value - 1;
+return 1 + (overshoot + 1) * shifted * shifted * shifted + overshoot * shifted * shifted;
+};
+const glowAt = t => (t <= 0 || t >= 1 ? 0 : t < 0.35 ? smooth(t / 0.35) : 1 - smooth((t - 0.35) / 0.65));
+const paintPiece = (piece, t, look) => {
+let reveal = t;
+let fadeIn = t;
+let motion = '';
+if (look.effect === 'rise') {
+reveal = easeOut(t);
+fadeIn = clamp01(reveal * 1.25);
+if (reveal < 1) {
+motion = look.masked
+? translateY(${((1 - reveal) * 100).toFixed(2)}%) translateY(${((1 - reveal) * 0.2).toFixed(3)}em)
+: translateY(${((1 - reveal) * 0.8).toFixed(3)}em);
+}
+} else if (look.effect === 'flip') {
+reveal = easeBack(t, 1.2);
+fadeIn = clamp01(t * 2);
+if (t < 1) motion = perspective(6em) rotateX(${((1 - reveal) * 90).toFixed(2)}deg);
+} else if (look.effect === 'scale') {
+reveal = easeBack(t, 1.6);
+fadeIn = clamp01(t * 1.6);
+if (t < 1) motion = scale(${(0.35 + 0.65 * reveal).toFixed(4)});
+}
+if (look.highlightColor) fadeIn = Math.max(fadeIn, clamp01(t / 0.35));
+const settle = clamp01(reveal);
+const lift = look.offset * (1 - settle);
+piece.style.opacity = t >= 1 ? '' : (look.baseOpacity + (1 - look.baseOpacity) * fadeIn).toFixed(3);
+piece.style.transform = [lift ? translateY(${lift.toFixed(2)}px) : '', motion].filter(Boolean).join(' ');
+piece.style.filter = look.blur && settle < 1 ? blur(${(look.blur * (1 - settle)).toFixed(2)}px) : '';
+if (look.highlightColor) {
+const glow = glowAt(t);
+piece.style.color =
+glow > 0.002 ? color-mix(in srgb, ${look.highlightColor} ${(glow * 100).toFixed(1)}%, currentColor) : '';
+}
+};
+const ScrollReveal = ({
+children,
+scrollContainerRef,
+enableBlur = true,
+baseOpacity = 0.1,
+baseRotation = 3,
+blurStrength = 4,
+baseOffset = 0,
+stagger = 0.05,
+smoothing = 0,
+splitBy = 'words',
+effect = 'fade',
+mode = 'scrub',
+duration = 0.8,
+highlightColor = '',
+containerClassName = '',
+textClassName = '',
+rotationEnd = 'bottom bottom',
+wordAnimationEnd = 'bottom bottom'
+}) => {
+const containerRef = useRef(null);
+const textRef = useRef(null);
+const text = useMemo(() => {
+const parts = Children.toArray(children);
+return parts.every(part => typeof part === 'string' || typeof part === 'number') ? parts.join('') : null;
+}, [children]);
+const splitText = useMemo(() => {
+if (text === null) return null;
+return text.split(/(\s+)/).map((word, index) =>
+word.trim() === '' ? (
+word
+) : (
+<span className="scroll-reveal-word" key={index}>
+{splitBy === 'chars' ? (
+Array.from(word).map((char, charIndex) => (
+<span className="scroll-reveal-piece" key={charIndex}>
+{char}
+</span>
+))
+) : (
+<span className="scroll-reveal-piece">{word}</span>
+)}
+</span>
+)
+);
+}, [text, splitBy]);
+const [mounted, setMounted] = useState(false);
+useEffect(() => setMounted(true), []);
+useIsomorphicLayoutEffect(() => {
+const el = containerRef.current;
+const textEl = textRef.current;
+if (!el || !textEl) return;
+if (scrollContainerRef && !scrollContainerRef.current) return;
+Code
+const scroller = scrollContainerRef?.current || window;
+const wrappers = Array.from(el.querySelectorAll('.scroll-reveal-word'));
+const pieces = wrappers.length ? Array.from(el.querySelectorAll('.scroll-reveal-piece')) : [textEl];
+const viewportHeight = () => (scroller instanceof HTMLElement ? scroller.clientHeight : window.innerHeight);
+const scrub = smoothing > 0 ? smoothing : true;
+const span = mode === 'enter' ? Math.max(0.05, duration) : SCRUB_SPAN;
+const gap = Math.max(0, stagger);
+const look = {
+  effect,
+  masked: effect === 'rise' && wrappers.length > 0,
+  baseOpacity,
+  blur: enableBlur ? blurStrength : 0,
+  offset: baseOffset,
+  highlightColor
+};
+const mm = gsap.matchMedia();
+
+mm.add('(prefers-reduced-motion: no-preference)', () => {
+  const order = pieces.map((_, index) => index);
+  const last = pieces.map(() => -1);
+  const state = { p: 0 };
+  let count = pieces.length;
+
+  const measure = () => {
+    if (splitBy !== 'lines' || !wrappers.length) return;
+    let line = -1;
+    let top = -Infinity;
+    wrappers.forEach((wrapper, index) => {
+      const next = wrapper.offsetTop;
+      if (Math.abs(next - top) > 2) {
+        line += 1;
+        top = next;
+      }
+      order[index] = line;
+    });
+    count = line + 1;
+  };
+
+  const total = () => span + Math.max(0, count - 1) * gap;
+
+  const render = () => {
+    const at = state.p * total();
+    pieces.forEach((piece, index) => {
+      const t = clamp01((at - order[index] * gap) / span);
+      if (t === last[index]) return;
+      last[index] = t;
+      paintPiece(piece, t, look);
+    });
+  };
+
+  measure();
+  pieces.forEach(piece => {
+    piece.style.willChange =
+      pieces.length > 80 ? '' : effect === 'fade' && !baseOffset ? 'opacity' : 'opacity, transform';
+    piece.style.transformOrigin = effect === 'flip' ? '50% 100%' : '';
+  });
+  if (look.masked) {
+    wrappers.forEach(wrapper => {
+      wrapper.style.clipPath = RISE_MASK;
+    });
+  }
+  render();
+
+  if (mode === 'enter') {
+    let played = false;
+    const play = () => {
+      if (played) return;
+      played = true;
+      gsap.to(state, { p: 1, duration: total(), ease: 'none', onUpdate: render });
+      if (baseRotation) gsap.to(el, { rotate: 0, duration: Math.min(total(), 1.4), ease: 'power3.out' });
+    };
+    const startAt = () => {
+      const view = viewportHeight();
+      const top =
+        el.getBoundingClientRect().top -
+        (scroller instanceof HTMLElement
+          ? scroller.getBoundingClientRect().top + scroller.clientTop - scroller.scrollTop
+          : -window.scrollY);
+      const raw = top - view + 0.2 * Math.min(el.offsetHeight, view);
+      return Math.min(raw, ScrollTrigger.maxScroll(scroller) - 1);
+    };
+    if (baseRotation) gsap.set(el, { transformOrigin: '0% 50%', rotate: baseRotation });
+    ScrollTrigger.create({
+      trigger: el,
+      scroller,
+      start: startAt,
+      onEnter: play,
+      onLeave: play,
+      onRefresh: self => {
+        if (self.progress > 0) play();
+      }
+    });
+  } else {
+    if (baseRotation) {
+      gsap.fromTo(
+        el,
+        { transformOrigin: '0% 50%', rotate: baseRotation },
+        {
+          ease: 'none',
+          rotate: 0,
+          scrollTrigger: {
+            trigger: el,
+            scroller,
+            start: 'top bottom',
+            end: clampToScroll(rotationEnd),
+            scrub
+          }
+        }
+      );
+    }
+    gsap.to(state, {
+      p: 1,
+      ease: 'none',
+      onUpdate: render,
+      scrollTrigger: {
+        trigger: el,
+        scroller,
+        start: () => `top bottom-=${0.2 * Math.min(el.offsetHeight, viewportHeight())}`,
+        end: clampToScroll(wordAnimationEnd),
+        scrub
+      }
+    });
+  }
+
+  const resizeObserver =
+    splitBy === 'lines' && typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          measure();
+          last.fill(-1);
+          render();
+        })
+      : null;
+  resizeObserver?.observe(textEl);
+
+  return () => {
+    resizeObserver?.disconnect();
+    pieces.forEach(piece => {
+      piece.style.opacity = '';
+      piece.style.transform = '';
+      piece.style.transformOrigin = '';
+      piece.style.filter = '';
+      piece.style.color = '';
+      piece.style.willChange = '';
+    });
+    wrappers.forEach(wrapper => {
+      wrapper.style.clipPath = '';
+    });
+  };
+});
+
+return () => mm.revert();
+}, [
+mounted,
+scrollContainerRef,
+text,
+splitBy,
+effect,
+mode,
+duration,
+highlightColor,
+enableBlur,
+baseOpacity,
+baseRotation,
+blurStrength,
+baseOffset,
+stagger,
+smoothing,
+rotationEnd,
+wordAnimationEnd
+]);
+return (
+<h2 ref={containerRef} className={scroll-reveal ${containerClassName}} aria-label={text ?? undefined}>
+<span
+ref={textRef}
+className={scroll-reveal-text ${textClassName}}
+aria-hidden={text === null ? undefined : true}
+>
+{splitText ?? children}
+</span>
+</h2>
+);
+};
+export default ScrollReveal;
+Expand snippet
+CSS
+.scroll-reveal {
+margin: 20px 0;
+}
+.scroll-reveal-text {
+display: block;
+font-size: clamp(1.6rem, 4vw, 3rem);
+line-height: 1.5;
+font-weight: 600;
+}
+.scroll-reveal-word,
+.scroll-reveal-piece {
+display: inline-block;
+}
+Depth Carousel
+Cards recede into depth on a 3D rail, with drag, keyboard and auto-advance.
+Preview
+Code
+Copy for AI
+Install
+CLI
+Manual
+npm
+npm install gsap
+Usage
+import DepthCarousel from './DepthCarousel';
+const items = [
+{ image: 'https://picsum.photos/seed/a/800/1000', alt: 'One' },
+{ image: 'https://picsum.photos/seed/b/800/1000', alt: 'Two' },
+{ image: 'https://picsum.photos/seed/c/800/1000', alt: 'Three' },
+{ image: 'https://picsum.photos/seed/d/800/1000', alt: 'Four' },
+{ image: 'https://picsum.photos/seed/e/800/1000', alt: 'Five' }
+];
+<div style={{ height: '500px', position: 'relative' }}>
+<DepthCarousel
+items={items}
+depth={220}
+spread={90}
+tilt={22}
+tiltDirection="right"
+perspective={1400}
+visibleCards={4}
+falloff={0.2}
+blur={6}
+autoplay={false}
+loop
+cardWidth={300}
+cardHeight={380}
+radius={18}
+tint="#05060a"
+duration={700}
+ease="power3.out"
+autoplayDelay={3200}
+showControls
+showIndicators
+/>
+</div>
+Expand snippet
+Code
+JavaScript
+Plain CSS
+'use client';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import './DepthCarousel.css';
+const DEFAULT_ITEMS = [
+{ image: 'https://picsum.photos/seed/depth1/800/1000', alt: 'Slide 1' },
+{ image: 'https://picsum.photos/seed/depth2/800/1000', alt: 'Slide 2' },
+{ image: 'https://picsum.photos/seed/depth3/800/1000', alt: 'Slide 3' },
+{ image: 'https://picsum.photos/seed/depth4/800/1000', alt: 'Slide 4' },
+{ image: 'https://picsum.photos/seed/depth5/800/1000', alt: 'Slide 5' },
+{ image: 'https://picsum.photos/seed/depth6/800/1000', alt: 'Slide 6' }
+];
+const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+const normalizeItem = it => (typeof it === 'string' ? { image: it, alt: '' } : it);
+const DepthCarousel = ({
+items = DEFAULT_ITEMS,
+cardWidth = 300,
+cardHeight = 380,
+radius = 18,
+tint = '#05060a',
+depth = 220,
+spread = 90,
+tilt = 22,
+tiltDirection = 'right',
+perspective = 1400,
+visibleCards = 4,
+falloff = 0.2,
+blur = 6,
+duration = 700,
+ease = 'power3.out',
+autoplay = false,
+autoplayDelay = 3200,
+loop = true,
+showControls = true,
+showIndicators = true,
+onChange,
+className = ''
+}) => {
+const data = useMemo(() => (Array.isArray(items) ? items : []).map(normalizeItem), [items]);
+const count = data.length;
+const rootRef = useRef(null);
+const stageRef = useRef(null);
+const cardRefs = useRef([]);
+const overlayRefs = useRef([]);
+const posRef = useRef(0);
+const focusRef = useRef(0);
+const tweenRef = useRef(null);
+const scaleRef = useRef(1);
+const cfgRef = useRef({});
+const onChangeRef = useRef(onChange);
+const dragRef = useRef(null);
+const wheelTimerRef = useRef(null);
+const autoTimerRef = useRef(null);
+const reducedRef = useRef(false);
+const [active, setActive] = useState(0);
+onChangeRef.current = onChange;
+cfgRef.current = {
+count,
+depth,
+spread,
+tilt,
+tiltDirection,
+visibleCards,
+falloff,
+blur,
+duration,
+ease,
+loop,
+cardWidth,
+autoplayDelay
+};
+const layout = useCallback(pos => {
+const cfg = cfgRef.current;
+const n = cfg.count;
+if (!n) return;
+const dir = cfg.tiltDirection === 'left' ? -1 : 1;
+const sc = scaleRef.current;
+Code
+for (let i = 0; i < n; i++) {
+  const el = cardRefs.current[i];
+  if (!el) continue;
+
+  let d = i - pos;
+  if (cfg.loop && n > 1) {
+    d = ((d % n) + n) % n;
+    if (d > n / 2) d -= n;
+  }
+
+  const back = Math.max(0, d);
+  const az = Math.abs(d);
+  const shown = az <= cfg.visibleCards + 0.5;
+
+  const tz = -cfg.depth * d;
+  const tx = dir * cfg.spread * d;
+  const ry = dir * cfg.tilt * clamp(d, 0, 1);
+
+  let opacity = d < 0 ? Math.max(0, 1 + d) : 1;
+  if (!shown) opacity = 0;
+
+  const brightness = Math.max(0.15, 1 - back * cfg.falloff);
+  const blurPx = cfg.blur > 0 ? Math.min(cfg.blur, (back / Math.max(1, cfg.visibleCards)) * cfg.blur) : 0;
+  const zi = Math.round(2000 - d * 20);
+
+  el.style.transform = `translate(-50%, -50%) scale(${sc}) translateX(${tx.toFixed(2)}px) translateZ(${tz.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg)`;
+  el.style.opacity = opacity.toFixed(3);
+  el.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`;
+  el.style.zIndex = String(zi);
+  el.style.pointerEvents = shown && opacity > 0.05 ? 'auto' : 'none';
+
+  const ov = overlayRefs.current[i];
+  if (ov) ov.style.opacity = clamp(back * cfg.falloff * 1.25, 0, 0.86).toFixed(3);
+}
+}, []);
+const notify = useCallback(
+idx => {
+setActive(idx);
+onChangeRef.current?.(idx, data[idx]);
+},
+[data]
+);
+const tweenTo = useCallback(
+(target, animate) => {
+tweenRef.current?.kill();
+const cfg = cfgRef.current;
+const proxy = { p: posRef.current };
+const dur = animate && !reducedRef.current ? cfg.duration / 1000 : 0;
+tweenRef.current = gsap.to(proxy, {
+p: target,
+duration: dur,
+ease: cfg.ease,
+onUpdate: () => {
+posRef.current = proxy.p;
+layout(proxy.p);
+},
+onComplete: () => {
+const n = cfg.count;
+if (n > 0) posRef.current = ((posRef.current % n) + n) % n;
+layout(posRef.current);
+}
+});
+},
+[layout]
+);
+const setFocus = useCallback(
+(rawIndex, animate = true) => {
+const cfg = cfgRef.current;
+const n = cfg.count;
+if (!n) return;
+const idx = cfg.loop ? ((rawIndex % n) + n) % n : clamp(rawIndex, 0, n - 1);
+let delta = idx - posRef.current;
+if (cfg.loop && n > 1) {
+delta = ((delta % n) + n) % n;
+if (delta > n / 2) delta -= n;
+}
+tweenTo(posRef.current + delta, animate);
+if (idx !== focusRef.current) {
+focusRef.current = idx;
+notify(idx);
+}
+},
+[tweenTo, notify]
+);
+const navigateBy = useCallback(step => setFocus(focusRef.current + step, true), [setFocus]);
+useEffect(() => {
+const root = rootRef.current;
+if (!root) return;
+const ro = new ResizeObserver(entries => {
+const w = entries[0].contentRect.width;
+const cfg = cfgRef.current;
+const needed = cfg.cardWidth + Math.abs(cfg.spread) * 2 + 120;
+scaleRef.current = clamp(w / needed, 0.4, 1);
+layout(posRef.current);
+});
+ro.observe(root);
+return () => ro.disconnect();
+}, [layout]);
+useEffect(() => {
+const el = rootRef.current;
+if (!el) return;
+const onWheel = e => {
+const cfg = cfgRef.current;
+if (cfg.count < 2) return;
+e.preventDefault();
+tweenRef.current?.kill();
+const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+const delta = e.deltaMode === 1 ? raw * 24 : raw;
+const step = clamp(delta / (cfg.cardWidth * 0.9), -0.6, 0.6);
+posRef.current += step;
+layout(posRef.current);
+if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+wheelTimerRef.current = setTimeout(() => setFocus(Math.round(posRef.current), true), 130);
+};
+el.addEventListener('wheel', onWheel, { passive: false });
+return () => {
+el.removeEventListener('wheel', onWheel);
+if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+};
+}, [layout, setFocus]);
+const onPointerDown = useCallback(e => {
+const cfg = cfgRef.current;
+if (cfg.count < 2) return;
+tweenRef.current?.kill();
+dragRef.current = {
+x: e.clientX,
+startPos: posRef.current,
+lastX: e.clientX,
+lastT: performance.now(),
+v: 0,
+moved: false,
+id: e.pointerId
+};
+}, []);
+const onPointerMove = useCallback(
+e => {
+const drag = dragRef.current;
+if (!drag) return;
+const cfg = cfgRef.current;
+const stepPx = Math.max(cfg.cardWidth * 0.55 * scaleRef.current, 40);
+const dx = e.clientX - drag.x;
+if (!drag.moved && Math.abs(dx) > 4) {
+drag.moved = true;
+rootRef.current?.setPointerCapture(drag.id);
+}
+if (!drag.moved) return;
+const now = performance.now();
+const dt = Math.max(now - drag.lastT, 1);
+drag.v = (e.clientX - drag.lastX) / dt;
+drag.lastX = e.clientX;
+drag.lastT = now;
+posRef.current = drag.startPos - dx / stepPx;
+layout(posRef.current);
+},
+[layout]
+);
+const onPointerEnd = useCallback(() => {
+const drag = dragRef.current;
+if (!drag) return;
+dragRef.current = null;
+if (!drag.moved) return;
+const cfg = cfgRef.current;
+const stepPx = Math.max(cfg.cardWidth * 0.55 * scaleRef.current, 40);
+const projected = posRef.current - (drag.v * 180) / stepPx;
+setFocus(Math.round(projected), true);
+}, [setFocus]);
+const onKeyDown = useCallback(
+e => {
+if (e.key === 'ArrowLeft') {
+e.preventDefault();
+navigateBy(-1);
+} else if (e.key === 'ArrowRight') {
+e.preventDefault();
+navigateBy(1);
+}
+},
+[navigateBy]
+);
+const onCardClick = useCallback(
+index => {
+if (dragRef.current?.moved) return;
+setFocus(index, true);
+},
+[setFocus]
+);
+useEffect(() => {
+reducedRef.current = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!autoplay || reducedRef.current || count < 2) return;
+const root = rootRef.current;
+let hovered = false;
+let focused = false;
+const stop = () => {
+if (autoTimerRef.current) clearInterval(autoTimerRef.current);
+autoTimerRef.current = null;
+};
+const start = () => {
+stop();
+autoTimerRef.current = window.setInterval(
+() => {
+if (!hovered && !focused) navigateBy(1);
+},
+Math.max(cfgRef.current.autoplayDelay, 600)
+);
+};
+const onEnter = () => {
+hovered = true;
+};
+const onLeave = () => {
+hovered = false;
+};
+const onFocusIn = () => {
+focused = true;
+};
+const onFocusOut = () => {
+focused = false;
+};
+root?.addEventListener('mouseenter', onEnter);
+root?.addEventListener('mouseleave', onLeave);
+root?.addEventListener('focusin', onFocusIn);
+root?.addEventListener('focusout', onFocusOut);
+start();
+return () => {
+stop();
+root?.removeEventListener('mouseenter', onEnter);
+root?.removeEventListener('mouseleave', onLeave);
+root?.removeEventListener('focusin', onFocusIn);
+root?.removeEventListener('focusout', onFocusOut);
+};
+}, [autoplay, autoplayDelay, count, navigateBy]);
+useEffect(() => {
+layout(posRef.current);
+}, [layout, depth, spread, tilt, tiltDirection, visibleCards, falloff, blur, cardWidth, cardHeight, radius, count]);
+useEffect(
+() => () => {
+tweenRef.current?.kill();
+if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+if (autoTimerRef.current) clearInterval(autoTimerRef.current);
+},
+[]
+);
+return (
+<div
+ref={rootRef}
+className={depth-carousel ${className}.trim()}
+style={{ '--dc-perspective': ${perspective}px }}
+role="group"
+aria-roledescription="carousel"
+aria-label="Depth carousel"
+tabIndex={0}
+onPointerDown={onPointerDown}
+onPointerMove={onPointerMove}
+onPointerUp={onPointerEnd}
+onPointerCancel={onPointerEnd}
+onKeyDown={onKeyDown}
+>
+<div className="depth-carousel__stage" ref={stageRef}>
+{data.map((item, i) => (
+<div
+key={i}
+className="depth-carousel__card"
+ref={el => (cardRefs.current[i] = el)}
+style={{ width: cardWidth, height: cardHeight, borderRadius: radius }}
+aria-roledescription="slide"
+aria-label={${i + 1} of ${count}}
+aria-hidden={active !== i}
+onClick={() => onCardClick(i)}
+>
+<img className="depth-carousel__img" src={item.image} alt={item.alt || ''} draggable={false} />
+<span
+className="depth-carousel__tint"
+ref={el => (overlayRefs.current[i] = el)}
+style={{ background: tint }}
+/>
+</div>
+))}
+</div>
+Code
+{showControls && count > 1 && (
+    <>
+      <button
+        type="button"
+        className="depth-carousel__arrow depth-carousel__arrow--prev"
+        aria-label="Previous slide"
+        onClick={() => navigateBy(-1)}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M15 5l-7 7 7 7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+      <button
+        type="button"
+        className="depth-carousel__arrow depth-carousel__arrow--next"
+        aria-label="Next slide"
+        onClick={() => navigateBy(1)}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M9 5l7 7-7 7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+    </>
+  )}
+
+  {showIndicators && count > 1 && (
+    <div className="depth-carousel__dots" role="tablist" aria-label="Slides">
+      {data.map((_, i) => (
+        <button
+          key={i}
+          type="button"
+          role="tab"
+          aria-selected={active === i}
+          aria-label={`Go to slide ${i + 1}`}
+          className={`depth-carousel__dot${active === i ? ' is-active' : ''}`}
+          onClick={() => setFocus(i, true)}
+        />
+      ))}
+    </div>
+  )}
+</div>
+);
+};
+export default DepthCarousel;
+Expand snippet
+CSS
+.depth-carousel {
+position: relative;
+width: 100%;
+height: 100%;
+min-height: 320px;
+display: flex;
+align-items: center;
+justify-content: center;
+perspective: var(--dc-perspective, 1400px);
+perspective-origin: 50% 50%;
+touch-action: pan-y;
+outline: none;
+user-select: none;
+-webkit-user-select: none;
+cursor: grab;
+}
+.depth-carousel:active {
+cursor: grabbing;
+}
+.depth-carousel:focus-visible {
+outline: 2px solid rgba(255, 255, 255, 0.5);
+outline-offset: 4px;
+border-radius: 12px;
+}
+.depth-carousel__stage {
+position: absolute;
+inset: 0;
+transform-style: preserve-3d;
+}
+.depth-carousel__card {
+position: absolute;
+top: 50%;
+left: 50%;
+transform-origin: center center;
+overflow: hidden;
+background: #0b0d12;
+box-shadow:
+0 30px 60px -20px rgba(0, 0, 0, 0.65),
+0 8px 20px -10px rgba(0, 0, 0, 0.5);
+will-change: transform, opacity, filter;
+cursor: pointer;
+transform: translate(-50%, -50%);
+}
+.depth-carousel__img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+pointer-events: none;
+-webkit-user-drag: none;
+}
+.depth-carousel__tint {
+position: absolute;
+inset: 0;
+opacity: 0;
+pointer-events: none;
+mix-blend-mode: multiply;
+}
+.depth-carousel__arrow {
+position: absolute;
+top: 50%;
+transform: translateY(-50%);
+z-index: 3000;
+width: 42px;
+height: 42px;
+display: grid;
+place-items: center;
+border: 1px solid rgba(255, 255, 255, 0.18);
+border-radius: 999px;
+background: rgba(18, 20, 26, 0.55);
+backdrop-filter: blur(8px);
+color: #fff;
+cursor: pointer;
+transition:
+background 0.2s ease,
+border-color 0.2s ease,
+transform 0.2s ease;
+}
+.depth-carousel__arrow:hover {
+background: rgba(28, 31, 40, 0.85);
+border-color: rgba(255, 255, 255, 0.4);
+}
+.depth-carousel__arrow:active {
+transform: translateY(-50%) scale(0.94);
+}
+.depth-carousel__arrow--prev {
+left: 16px;
+}
+.depth-carousel__arrow--next {
+right: 16px;
+}
+.depth-carousel__dots {
+position: absolute;
+bottom: 16px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 3000;
+display: flex;
+gap: 8px;
+padding: 8px 12px;
+border-radius: 999px;
+background: rgba(14, 16, 22, 0.4);
+backdrop-filter: blur(6px);
+}
+.depth-carousel__dot {
+width: 7px;
+height: 7px;
+padding: 0;
+border: none;
+border-radius: 999px;
+background: rgba(255, 255, 255, 0.32);
+cursor: pointer;
+transition:
+width 0.25s ease,
+background 0.25s ease;
+}
+.depth-carousel__dot.is-active {
+width: 20px;
+background: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+.depth-carousel__card {
+will-change: auto;
+}
+.depth-carousel__arrow,
+.depth-carousel__dot {
+transition: none;
+}
+}
+Scroll Stack
+Cards pin and stack as you scroll, settling back into a dimmed deck with smooth, jitter-free motion.
+Preview
+Code
+Copy for AI
+Install
+CLI
+Manual
+npm
+·
+shadcn
+npx shadcn@latest add @react-bits/ScrollStack-JS-CSS
+Usage
+import ScrollStack, { ScrollStackItem } from './ScrollStack'
+<div style={{ height: 600 }}>
+<ScrollStack>
+<ScrollStackItem>
+<h2>Card 1</h2>
+<p>This is the first card in the stack</p>
+</ScrollStackItem>
+<ScrollStackItem>
+<h2>Card 2</h2>
+<p>This is the second card in the stack</p>
+</ScrollStackItem>
+<ScrollStackItem>
+<h2>Card 3</h2>
+<p>This is the third card in the stack</p>
+</ScrollStackItem>
+</ScrollStack>
+</div>
+Code
+JavaScript
+Plain CSS
+'use client';
+import { Children, Fragment, isValidElement, useLayoutEffect, useRef } from 'react';
+import './ScrollStack.css';
+const resolveOffset = (value, size) => {
+if (typeof value === 'number') return value;
+const text = String(value).trim();
+if (text.endsWith('%')) return (parseFloat(text) / 100) * size;
+return parseFloat(text) || 0;
+};
+const toLength = value => (typeof value === 'number' ? ${value}px : value);
+const scrollsInside = (node, stop, delta) => {
+for (let element = node; element && element !== stop; element = element.parentElement) {
+if (element.scrollHeight <= element.clientHeight + 1) continue;
+const overflow = getComputedStyle(element).overflowY;
+if (overflow !== 'auto' && overflow !== 'scroll') continue;
+if (delta > 0 ? element.scrollTop + element.clientHeight < element.scrollHeight - 1 : element.scrollTop > 0) {
+return true;
+}
+}
+return false;
+};
+export const ScrollStackItem = ({ children, itemClassName = '', style }) => (
+<div className={`scroll-stack-card ${itemClassName}`.trim()} style={style}>
+{children}
+<span className="scroll-stack-card__shade" aria-hidden="true" />
+</div>
+);
+const ScrollStack = ({
+children,
+className = '',
+itemDistance = 100,
+itemStackDistance = 24,
+stackPosition = '15%',
+itemScale = 0.05,
+baseScale = 0.8,
+dimAmount = 0.2,
+blurAmount = 0,
+tiltAmount = 0,
+rotationAmount = 0,
+holdDistance = 200,
+smoothScroll = true,
+snap = false,
+useWindowScroll = false,
+onStackComplete
+}) => {
+const rootRef = useRef(null);
+const innerRef = useRef(null);
+const endRef = useRef(null);
+const settingsRef = useRef(null);
+const scheduleRef = useRef(null);
+const items = Children.toArray(children);
+useLayoutEffect(() => {
+settingsRef.current = {
+itemDistance,
+itemStackDistance,
+stackPosition,
+itemScale,
+baseScale,
+dimAmount,
+blurAmount,
+tiltAmount,
+rotationAmount,
+holdDistance,
+smoothScroll,
+snap,
+onStackComplete
+};
+scheduleRef.current?.();
+});
+useLayoutEffect(() => {
+const root = rootRef.current;
+const inner = innerRef.current;
+const end = endRef.current;
+if (!root || !inner || !end) return undefined;
+Code
+const windowed = useWindowScroll;
+const target = windowed ? window : root;
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const cache = new Map();
+let frame = 0;
+let glide = 0;
+let rest = 0;
+let complete = false;
+let gliding = false;
+let pressed = false;
+let current = 0;
+let goal = 0;
+let written = 0;
+let last = 0;
+let points = [];
+let reach = 0;
+
+const readScroll = () => (windowed ? window.scrollY : root.scrollTop);
+const maxScroll = () =>
+  windowed ? document.documentElement.scrollHeight - window.innerHeight : root.scrollHeight - root.clientHeight;
+const writeScroll = value => {
+  written = value;
+  target.scrollTo({ top: value, behavior: 'instant' });
+};
+
+const write = (key, value, apply) => {
+  if (cache.get(key) === value) return false;
+  cache.set(key, value);
+  apply(value);
+  return true;
+};
+
+const update = () => {
+  frame = 0;
+  const settings = settingsRef.current;
+  const slots = Array.from(inner.children).filter(child => child.hasAttribute('data-stack-slot'));
+  if (!settings || !slots.length) return;
+
+  const viewHeight = windowed ? window.innerHeight : root.clientHeight;
+  const viewTop = windowed ? 0 : root.getBoundingClientRect().top + root.clientTop;
+  const stackTop = resolveOffset(settings.stackPosition, viewHeight);
+  const offset = settings.itemStackDistance;
+  const heights = slots.map(slot => slot.offsetHeight);
+  const tops = slots.map(slot => slot.getBoundingClientRect().top);
+  const lastPin = stackTop + (slots.length - 1) * offset;
+  const padTop = windowed ? 0 : stackTop;
+  const endHeight =
+    settings.holdDistance + (windowed ? 0 : Math.max(0, viewHeight - lastPin - heights[heights.length - 1]));
+
+  let moved = write('padTop', padTop, value => {
+    inner.style.paddingTop = `${value}px`;
+  });
+  moved =
+    write('endHeight', endHeight, value => {
+      end.style.height = `${value}px`;
+    }) || moved;
+
+  let flow = inner.getBoundingClientRect().top - viewTop + readScroll() + padTop;
+  points = heights.map((height, i) => {
+    const point = flow - stackTop - i * offset;
+    flow += height + settings.itemDistance;
+    return point;
+  });
+  reach = Math.max(40, (heights[0] + settings.itemDistance - offset) / 2);
+
+  const depths = slots.map(() => 0);
+  let lastCover = 0;
+  for (let j = 1; j < slots.length; j++) {
+    const pinBefore = viewTop + stackTop + (j - 1) * offset;
+    const start = pinBefore + heights[j - 1];
+    const span = Math.max(1, start - pinBefore - offset);
+    const cover = Math.min(1, Math.max(0, (start - tops[j]) / span));
+    for (let i = 0; i < j; i++) depths[i] += cover;
+    lastCover = cover;
+  }
+
+  const dimStep = Math.min(Math.max(settings.dimAmount, 0), 1);
+  slots.forEach((slot, i) => {
+    const card = slot.firstElementChild;
+    if (!card) return;
+    const depth = depths[i];
+    const lean = Math.min(depth, 1);
+    const scale = Math.max(Math.min(settings.baseScale, 1), 1 - depth * settings.itemScale);
+    const tilt = -lean * settings.tiltAmount;
+    const turn = lean * settings.rotationAmount * (i % 2 ? -1 : 1);
+    const blur = depth * settings.blurAmount;
+    const dim = 1 - Math.pow(1 - dimStep, depth);
+    const transform =
+      depth < 0.0005
+        ? ''
+        : `perspective(1200px) rotateX(${tilt.toFixed(2)}deg) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+    write(`transform${i}`, transform, value => {
+      card.style.transform = value;
+    });
+    write(`filter${i}`, blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : '', value => {
+      card.style.filter = value;
+    });
+    write(`dim${i}`, dim.toFixed(3), value => {
+      card.style.setProperty('--scroll-stack-dim', value);
+    });
+  });
+
+  const done = slots.length > 1 && lastCover >= 0.999;
+  if (done !== complete) {
+    complete = done;
+    if (done) settings.onStackComplete?.();
+  }
+
+  if (moved) schedule();
+};
+
+const schedule = () => {
+  if (!frame) frame = requestAnimationFrame(update);
+};
+
+const step = now => {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (Math.abs(readScroll() - written) > 2) {
+    gliding = false;
+    glide = 0;
+    settleSoon();
+    return;
+  }
+  current += (goal - current) * (1 - Math.pow(0.9, dt * 60));
+  if (Math.abs(goal - current) < 0.5) current = goal;
+  writeScroll(current);
+  if (current === goal) {
+    gliding = false;
+    glide = 0;
+    settleSoon();
+    return;
+  }
+  glide = requestAnimationFrame(step);
+};
+
+const glideTo = value => {
+  goal = Math.min(Math.max(value, 0), maxScroll());
+  if (motion.matches) {
+    writeScroll(goal);
+    return;
+  }
+  if (gliding) return;
+  gliding = true;
+  current = readScroll();
+  written = current;
+  last = performance.now();
+  glide = requestAnimationFrame(step);
+};
+
+const settle = () => {
+  rest = 0;
+  if (!settingsRef.current?.snap || gliding || pressed || !points.length) return;
+  const now = readScroll();
+  const nearest = points.reduce((best, point) => (Math.abs(point - now) < Math.abs(best - now) ? point : best));
+  const gap = Math.abs(nearest - now);
+  if (gap > 1 && gap < reach) glideTo(nearest);
+};
+
+const settleSoon = () => {
+  window.clearTimeout(rest);
+  rest = window.setTimeout(settle, 140);
+};
+
+const onScroll = () => {
+  schedule();
+  if (!gliding) settleSoon();
+};
+
+const onWheel = event => {
+  if (!settingsRef.current?.smoothScroll || motion.matches || event.defaultPrevented || event.ctrlKey) return;
+  if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+  const page = windowed ? window.innerHeight : root.clientHeight;
+  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? page : 1);
+  if (!delta || scrollsInside(event.target, windowed ? document.body : root, delta)) return;
+  const base = gliding ? goal : readScroll();
+  if ((delta < 0 && base <= 0) || (delta > 0 && base >= maxScroll() - 0.5)) return;
+  event.preventDefault();
+  window.clearTimeout(rest);
+  glideTo(base + delta);
+};
+
+const onPress = () => {
+  pressed = true;
+  window.clearTimeout(rest);
+};
+
+const onRelease = () => {
+  if (!pressed) return;
+  pressed = false;
+  settleSoon();
+};
+
+const observer = new ResizeObserver(schedule);
+observer.observe(root);
+observer.observe(inner);
+target.addEventListener('scroll', onScroll, { passive: true });
+target.addEventListener('wheel', onWheel, { passive: false });
+target.addEventListener('pointerdown', onPress, { passive: true });
+window.addEventListener('pointerup', onRelease, { passive: true });
+window.addEventListener('pointercancel', onRelease, { passive: true });
+window.addEventListener('resize', schedule);
+scheduleRef.current = schedule;
+update();
+
+return () => {
+  cancelAnimationFrame(frame);
+  cancelAnimationFrame(glide);
+  window.clearTimeout(rest);
+  observer.disconnect();
+  target.removeEventListener('scroll', onScroll);
+  target.removeEventListener('wheel', onWheel);
+  target.removeEventListener('pointerdown', onPress);
+  window.removeEventListener('pointerup', onRelease);
+  window.removeEventListener('pointercancel', onRelease);
+  window.removeEventListener('resize', schedule);
+  scheduleRef.current = null;
+};
+}, [useWindowScroll]);
+return (
+<div
+ref={rootRef}
+className={scroll-stack ${useWindowScroll ? 'scroll-stack--window' : 'scroll-stack--contained'} ${className}.trim()}
+>
+<div ref={innerRef} className="scroll-stack__inner">
+{items.map((child, index) => {
+const gap = itemDistance - (items.length - index) * itemStackDistance;
+return (
+<Fragment key={isValidElement(child) ? (child.key ?? index) : index}>
+{index > 0 && (
+<div aria-hidden="true" style={{ height: Math.max(0, gap), marginTop: Math.min(0, gap) }} />
+)}
+<div
+data-stack-slot=""
+className="scroll-stack__slot"
+style={{
+top: calc(${toLength(stackPosition)} + ${index * itemStackDistance}px),
+marginBottom: (items.length - 1 - index) * itemStackDistance,
+zIndex: index + 1
+}}
+>
+{child}
+</div>
+</Fragment>
+);
+})}
+<div ref={endRef} className="scroll-stack__end" aria-hidden="true" />
+</div>
+</div>
+);
+};
+export default ScrollStack;
+Expand snippet
+CSS
+.scroll-stack {
+position: relative;
+width: 100%;
+}
+.scroll-stack--contained {
+height: 100%;
+overflow-x: hidden;
+overflow-y: auto;
+}
+.scroll-stack__inner {
+position: relative;
+padding-inline: clamp(1rem, 6%, 5rem);
+}
+.scroll-stack__slot {
+position: sticky;
+}
+.scroll-stack-card {
+position: relative;
+box-sizing: border-box;
+width: 100%;
+height: 20rem;
+padding: 2.5rem;
+border-radius: 28px;
+background: light-dark(#ffffff, #18181b);
+color: light-dark(#18181b, #fafafa);
+box-shadow:
+0 0 0 1px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08)),
+0 -12px 40px -16px rgb(0 0 0 / 0.35),
+0 24px 48px -24px rgb(0 0 0 / 0.4);
+transform-origin: 50% 0;
+will-change: transform;
+}
+.scroll-stack-card__shade {
+position: absolute;
+inset: 0;
+border-radius: inherit;
+background: #000;
+opacity: var(--scroll-stack-dim, 0);
+pointer-events: none;
+}
+Expand snippet
+Related
+
+
+
+Fold Send
+A send button that folds a paper plane, takes off on success and offers a retry if delivery fails.
+
+Preview
+Code
+
+
+Copy for AI
+Install
+CLI
+Manual
+
+npm
+·
+shadcn
+
+npx shadcn@latest add @react-bits/FoldSend-JS-CSS
+Usage
+
+import FoldSend from './FoldSend';
+
+<FoldSend
+  onSend={async () => {
+    const response = await fetch('/api/send', { method: 'POST' });
+    if (!response.ok) throw new Error('Delivery failed');
+  }}
+  onError={error => console.error(error)}
+  label="Send message"
+  pendingLabel="Sending"
+  successLabel="Sent"
+  retryLabel="Try again"
+  background="#242426"
+  color="#fafafa"
+  successColor="#8cd8b6"
+  errorColor="#f29b91"
+  width={166}
+  height={50}
+  radius={15}
+  foldDuration={480}
+  flightDuration={570}
+  resetDelay={1700}
+  disabled={false}
+/>
+Code
+
+JavaScript
+
+Plain CSS
+
+'use client';
+import { useState, useRef, useEffect } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import './FoldSend.css';
+const ease = [0.22, 1, 0.36, 1];
+const folds = [
+  [
+    'M4 12 Q2 11 4 10.4 L26 3.8 Q29 3 28 6 L21 28 Q20.4 30 19.3 28 L14 18 Q13.8 17.5 13.2 17.2 Z',
+    'M4 11 Q2 10 4 10 L28 9 Q30 9 28 11 L9 23 Q7 24 8 22 L12 16 Q12.5 15 11 14.5 Z',
+    'M4 9 Q2 7 5 7.4 L29 11 Q31 11.4 29 13 L9 27 Q7 28 8 26 L11 16 Q11.2 15.4 10.5 15 Z'
+  ],
+  ['M14 18 L27.5 4.5', 'M12 15 L28 10', 'M11 15.5 L29 12'],
+  ['M14 18 L14 18 L14 18', 'M12 15 L9 22 L15 18', 'M11 15.5 L16 22 L17 14.5']
+];
+export default function FoldSend({
+  onSend,
+  onSuccess,
+  onError,
+  label = 'Send message',
+  pendingLabel = 'Sending',
+  successLabel = 'Sent',
+  retryLabel = 'Try again',
+  background = '#242426',
+  color = '#fafafa',
+  successColor = '#8cd8b6',
+  errorColor = '#f29b91',
+  width = 166,
+  height = 50,
+  radius = 15,
+  foldDuration = 480,
+  flightDuration = 570,
+  resetDelay = 1700,
+  disabled = false,
+  className = ''
+}) {
+  const reduce = useReducedMotion();
+  const [stage, setStage] = useState('ready');
+  const lock = useRef(false);
+  const timer = useRef(undefined);
+  const version = useRef(0);
+  useEffect(
+    () => () => {
+      version.current++;
+      clearTimeout(timer.current);
+    },
+    []
+  );
+  const pending = stage === 'fold' || stage === 'wait' || stage === 'fly';
+  const done = stage === 'done',
+    failed = stage === 'error',
+    flying = stage === 'fly';
+  const text = done ? successLabel : failed ? retryLabel : pending ? pendingLabel : label;
+  const fold = reduce ? 0 : Math.max(0, foldDuration);
+  const flight = reduce ? 0 : Math.max(0, flightDuration);
+  const send = () => {
+    if (disabled || lock.current) return;
+    lock.current = true;
+    const token = ++version.current;
+    const active = () => token === version.current;
+    const later = (ms, fn) => {
+      timer.current = setTimeout(() => {
+        if (active()) fn();
+      }, ms);
+    };
+    const finish = () => {
+      setStage('done');
+      later(Math.max(0, resetDelay), () => {
+        setStage('ready');
+        lock.current = false;
+      });
+      onSuccess?.();
+    };
+    let folded = false;
+    let result = 'pending';
+    let error;
+    const settle = () => {
+      if (!active() || !folded) return;
+      if (result === 'pending') {
+        setStage('wait');
+        return;
+      }
+      if (result === 'failed') {
+        lock.current = false;
+        setStage('error');
+        onError?.(error);
+        return;
+      }
+      if (!flight) {
+        finish();
+        return;
+      }
+      setStage('fly');
+      later(flight, finish);
+    };
+    setStage('fold');
+    later(fold, () => {
+      folded = true;
+      settle();
+    });
+    Promise.resolve()
+      .then(() => {
+        if (active()) return onSend?.();
+      })
+      .then(
+        () => {
+          result = 'sent';
+          settle();
+        },
+        reason => {
+          error = reason;
+          result = 'failed';
+          settle();
+        }
+      );
+  };
+  const glyph = Math.round(height * 0.46);
+  const weight = reduce ? 0 : Math.min(fold / 1000, 0.32);
+  const collapseDelay = pending ? weight * 0.22 : 0;
+  const waiting = stage === 'wait' && !reduce;
+  const travel = Math.min(width * 0.78, height * 2.35);
+  return (
+    <motion.button
+      type="button"
+      className={`fold-send${className ? ` ${className}` : ''}`}
+      data-state={stage}
+      disabled={disabled}
+      aria-label={failed ? `Send failed. ${retryLabel}` : text}
+      aria-disabled={disabled || pending || done}
+      aria-busy={pending}
+      onClick={send}
+      style={{
+        color,
+        width,
+        height,
+        borderRadius: Math.min(height / 2, radius),
+        fontSize: Math.min(18, Math.max(13, height * 0.295)),
+        cursor: disabled ? 'not-allowed' : pending ? 'progress' : done ? 'default' : 'pointer',
+        opacity: disabled ? 0.5 : 1
+      }}
+      initial={false}
+      whileTap={disabled || pending || done || reduce ? undefined : { scale: 0.965 }}
+      transition={{ scale: { type: 'spring', stiffness: 520, damping: 27 } }}
+    >
+      <motion.span
+        aria-hidden="true"
+        className="fold-send__surface"
+        style={{ background }}
+        initial={false}
+        animate={{
+          width: pending
+            ? height + 12
+            : done
+              ? Math.min(width, height + 37 + successLabel.length * height * 0.145)
+              : width,
+          borderRadius: pending ? Math.min(height / 2, radius + 4) : Math.min(height / 2, radius)
+        }}
+        transition={{ duration: weight, ease, delay: collapseDelay }}
+      />
+      <span className="fold-send__row" aria-hidden="true">
+        <span className="fold-send__tile" style={{ width: glyph, height: glyph }}>
+          {failed || done ? (
+            <motion.svg
+              key="status"
+              className="fold-send__paper"
+              viewBox="0 0 32 32"
+              fill="none"
+              stroke={failed ? errorColor : successColor}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2.6"
+              initial={reduce ? false : { scale: 0.65, rotate: failed ? -120 : -10, opacity: 0 }}
+              animate={{ scale: 1, rotate: 0, opacity: 1 }}
+              transition={{ duration: weight, ease }}
+            >
+              {failed ? (
+                <path d="M5 11 A12 12 0 1 1 5 21 M5 4 V12 H13" />
+              ) : (
+                <motion.path
+                  d="M5.5 16 L12.5 23 L26.5 9"
+                  initial={reduce ? false : { pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: weight, ease }}
+                />
+              )}
+            </motion.svg>
+          ) : (
+            <>
+              {flying && !reduce && (
+                <svg
+                  aria-hidden="true"
+                  className="fold-send__trail"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                >
+                  {[0, 1].map(i => (
+                    <motion.path
+                      key={i}
+                      d={i ? 'M2 23 Q45 22 103 -42' : 'M-6 17 Q55 14 148 -114'}
+                      initial={{ pathLength: 0, pathOffset: 0, opacity: 0 }}
+                      animate={{
+                        pathLength: [0, 0.16, 0.28, 0],
+                        pathOffset: [0, 0, 0.24, 0.98],
+                        opacity: [0, 0.5, 0.36, 0]
+                      }}
+                      transition={{ duration: flight / 1000, times: [0, 0.4, 0.7, 1], ease: 'easeIn' }}
+                      strokeWidth={i ? 1.5 : 2}
+                    />
+                  ))}
+                </svg>
+              )}
+              <motion.span
+                key="plane"
+                className="fold-send__plane"
+                initial={reduce ? false : { scale: 0.86, opacity: 0 }}
+                animate={
+                  flying && !reduce
+                    ? {
+                        x: [0, -6, travel * 0.15, travel * 0.57, travel],
+                        y: [0, 2, -height * 0.1, -height * 0.76, -height * 2.2],
+                        rotate: [0, 6, -6, -23, -43],
+                        rotateX: [0, 23, 4, -24, -55],
+                        scale: [1, 0.94, 1.1, 0.94, 0.55],
+                        opacity: [1, 1, 1, 0.92, 0]
+                      }
+                    : waiting
+                      ? { y: [0, -2, 0], rotate: [0, -4, 0] }
+                      : { scale: 1, opacity: 1, x: 0, y: 0, rotate: 0, rotateX: 0 }
+                }
+                transition={
+                  flying
+                    ? { duration: flight / 1000, times: [0, 0.18, 0.46, 0.74, 1], ease: 'easeIn' }
+                    : waiting
+                      ? { duration: 1.15, ease: 'easeInOut', repeat: Infinity }
+                      : { duration: reduce ? 0 : 0.18 }
+                }
+              >
+                <motion.svg
+                  className="fold-send__paper"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.15"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={false}
+                  animate={
+                    stage === 'fold' && !reduce
+                      ? { scale: [1, 0.86, 1], rotate: [0, -16, 0], rotateX: [0, 58, -10, 0], rotateY: [0, 20, 0] }
+                      : { scale: 1, rotate: 0, rotateX: 0, rotateY: 0 }
+                  }
+                  transition={{ duration: fold / 1000, ease: 'easeInOut' }}
+                >
+                  {folds.map(([start, mid, end], i) => (
+                    <motion.path
+                      key={i}
+                      initial={false}
+                      fill="currentColor"
+                      fillOpacity={i === 2 ? 0.29 : 0}
+                      strokeWidth={i === 2 ? 1.45 : 2.15}
+                      animate={{
+                        d: stage === 'fold' && !reduce ? [start, mid, end] : pending ? end : start,
+                        opacity: i === 2 ? (pending ? 0.85 : 0) : 1
+                      }}
+                      transition={{ duration: stage === 'fold' ? fold / 1000 : 0, ease: 'easeInOut' }}
+                    />
+                  ))}
+                </motion.svg>
+              </motion.span>
+            </>
+          )}
+        </span>
+        <motion.span
+          className="fold-send__label"
+          initial={false}
+          animate={{
+            width: pending ? 0 : 'auto',
+            opacity: pending ? 0 : 1,
+            x: pending ? -6 : 0,
+            filter: pending && !reduce ? 'blur(3px)' : 'blur(0px)'
+          }}
+          transition={{
+            duration: weight,
+            ease,
+            width: { duration: weight, ease, delay: collapseDelay },
+            opacity: { duration: weight * (pending ? 0.22 : 0.58), delay: pending ? 0 : weight * 0.35 }
+          }}
+        >
+          <motion.span
+            className="fold-send__text"
+            style={{ width: 'max-content', maxWidth: Math.max(0, width - glyph - 24) }}
+            key={done || failed ? text : label}
+            initial={reduce || pending ? false : { opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: weight * 0.8, ease }}
+          >
+            {done || failed ? text : label}
+          </motion.span>
+        </motion.span>
+      </span>
+      <span className="fold-send__sr" role="status">
+        {pending ? pendingLabel : done ? successLabel : failed ? 'Send failed' : ''}
+      </span>
+    </motion.button>
+  );
+}
+Expand snippet
+CSS
+
+.fold-send {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  outline-offset: 3px;
+  appearance: none;
+  font-family: inherit;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  user-select: none;
+  touch-action: manipulation;
+  isolation: isolate;
+}
+.fold-send:focus-visible {
+  outline: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+}
+.fold-send__surface {
+  position: absolute;
+  height: 100%;
+  max-width: 100%;
+  pointer-events: none;
+  box-shadow:
+    0 1px 2px #0000000a,
+    0 0 0 1px light-dark(#0000000e, transparent);
+}
+.fold-send__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  pointer-events: none;
+}
+.fold-send__tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  perspective: 160px;
+}
+.fold-send__plane {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+}
+.fold-send__paper {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fold-send__trail {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fold-send__label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+}
+.fold-send__text {
+  display: block;
+  padding-left: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+.fold-send__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+Peek Rating
+Star rating that lifts a wave of stars up to the pointer, then commits with a pop on click.
+
+Preview
+Code
+
+
+Copy for AI
+Install
+CLI
+Manual
+
+npm
+·
+shadcn
+
+npx shadcn@latest add @react-bits/PeekRating-JS-CSS
+Usage
+
+import PeekRating from './PeekRating';
+
+<PeekRating
+  defaultValue={3}
+  count={5}
+  shape="star"
+  labels={['Poor', 'Fair', 'Good', 'Great', 'Superb']}
+  activeColor="#ffb627"
+  idleColor="#52525b"
+  tipColor="#202023"
+  tipTextColor="#f5f5f5"
+  size={40}
+  lift={8}
+  magnify={1.15}
+  riseDuration={320}
+  popScale={1.3}
+  showTip
+  allowClear
+  onChange={value => console.log('rated', value)}
+  showLabels
+  readOnly={false}
+/>
+Code
+
+JavaScript
+
+Plain CSS
+
+'use client';
+
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { FavouriteIcon, FlashIcon, StarIcon } from '@hugeicons/core-free-icons';
+
+import './PeekRating.css';
+
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const SHAPES = { star: StarIcon, heart: FavouriteIcon, bolt: FlashIcon };
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const reducedMotion = () =>
+  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+export default function PeekRating({
+  value: valueProp,
+  defaultValue = 0,
+  onChange,
+  onPreview,
+  count = 5,
+  shape = 'star',
+  icon,
+  labels = [],
+  activeColor = '#ffb627',
+  idleColor = '#52525b',
+  tipColor = '#202023',
+  tipTextColor = '#f5f5f5',
+  size = 28,
+  lift = 6,
+  magnify = 1.15,
+  riseDuration = 320,
+  popScale = 1.3,
+  showTip = true,
+  allowClear = true,
+  readOnly = false,
+  disabled = false,
+  ariaLabel = 'Rating',
+  className = ''
+}) {
+  const [inner, setInner] = useState(defaultValue);
+  const value = clamp(valueProp ?? inner, 0, count);
+  const interactive = !readOnly && !disabled;
+
+  const rootRef = useRef(null);
+  const rowRef = useRef(null);
+  const tipEl = useRef(null);
+  const starEls = useRef([]);
+  const liftEls = useRef([]);
+  const glyphEls = useRef([]);
+  const st = useRef({ hover: null, pressing: false, pointerId: null, settled: false, rect: null, rtl: false });
+
+  const paint = () => {
+    const { hover, settled, rtl } = st.current;
+    const previewing = hover !== null && !settled;
+    const shown = previewing ? hover + 1 : value;
+    const still = reducedMotion();
+
+    for (let i = 0; i < count; i++) {
+      const liftEl = liftEls.current[i];
+      const glyphEl = glyphEls.current[i];
+      if (!liftEl || !glyphEl) continue;
+      const lifted = previewing && !still && i <= hover;
+      liftEl.style.transform = lifted
+        ? `translateY(${-lift * Math.max(0.25, 1 - (hover - i) * 0.22)}px) scale(${i === hover ? magnify : 1})`
+        : 'translateY(0px) scale(1)';
+      glyphEl.dataset.lit = i < shown;
+    }
+
+    const tip = tipEl.current;
+    if (!tip) return;
+    if (previewing && showTip) {
+      const row = rowRef.current;
+      const slot = row ? row.clientWidth / count : size;
+      const visual = rtl ? count - 1 - hover : hover;
+      const wasHidden = tip.dataset.show !== 'true';
+      if (wasHidden) tip.style.transition = 'none';
+      tip.textContent = labels[hover] ?? String(hover + 1);
+      tip.style.transform = `translate(calc(${slot * (visual + 0.5)}px - 50%), 0)`;
+      if (wasHidden) {
+        void tip.offsetWidth;
+        tip.style.transition = '';
+      }
+      tip.dataset.show = 'true';
+    } else {
+      tip.dataset.show = 'false';
+    }
+  };
+  useLayoutEffect(paint);
+
+  const setHover = index => {
+    if (index === st.current.hover) return;
+    st.current.hover = index;
+    if (index !== null) st.current.settled = false;
+    paint();
+    onPreview?.(index === null ? null : index + 1);
+  };
+  const setHoverRef = useRef(setHover);
+  setHoverRef.current = setHover;
+
+  const measure = () => {
+    const row = rowRef.current;
+    if (!row) return;
+    st.current.rect = row.getBoundingClientRect();
+    st.current.rtl = getComputedStyle(row).direction === 'rtl';
+  };
+
+  const indexAt = (x, y) => {
+    const { rect, pressing, rtl } = st.current;
+    if (!rect || !rect.width) return null;
+    if (pressing && (y < rect.top - size || y > rect.bottom + size)) return null;
+    const index = clamp(Math.floor(((x - rect.left) / rect.width) * count), 0, count - 1);
+    return rtl ? count - 1 - index : index;
+  };
+
+  const commit = (next, pop = true) => {
+    if (valueProp === undefined) setInner(next);
+    onChange?.(next);
+    st.current.settled = true;
+    paint();
+    const glyph = glyphEls.current[next - 1];
+    if (pop && next > 0 && popScale > 1 && glyph && typeof glyph.animate === 'function' && !reducedMotion()) {
+      glyph.getAnimations().forEach(animation => animation.cancel());
+      glyph.animate(
+        [
+          { transform: 'scale(1)', easing: EASE_OUT },
+          { transform: `scale(${popScale})`, offset: 0.35, easing: EASE_OUT },
+          { transform: 'scale(1)' }
+        ],
+        { duration: 300 }
+      );
+    }
+  };
+
+  const handlePointerEnter = e => {
+    if (!interactive || e.pointerType !== 'mouse') return;
+    rootRef.current?.removeAttribute('data-instant');
+    measure();
+  };
+
+  const handlePointerDown = e => {
+    if (!interactive || e.button !== 0 || st.current.pointerId !== null) return;
+    rootRef.current?.removeAttribute('data-instant');
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {}
+    st.current.pointerId = e.pointerId;
+    st.current.pressing = true;
+    measure();
+    setHover(indexAt(e.clientX, e.clientY));
+  };
+
+  const handlePointerMove = e => {
+    if (!interactive) return;
+    const { pressing, pointerId } = st.current;
+    if (e.pointerType !== 'mouse' && !pressing) return;
+    if (pressing && e.pointerId !== pointerId) return;
+    if (!pressing && !st.current.rect) measure();
+    setHover(indexAt(e.clientX, e.clientY));
+  };
+
+  const endPress = e => {
+    const { pressing, pointerId, hover } = st.current;
+    if (!pressing || e.pointerId !== pointerId) return;
+    st.current.pressing = false;
+    st.current.pointerId = null;
+    if (e.type === 'pointerup' && hover !== null) {
+      const next = hover + 1;
+      commit(allowClear && next === value ? 0 : next);
+    }
+    if (e.type !== 'pointerup' || e.pointerType !== 'mouse') setHover(null);
+  };
+
+  const handlePointerLeave = () => {
+    if (!st.current.pressing) setHover(null);
+  };
+
+  const handleKeyDown = e => {
+    if (!interactive) return;
+    const min = allowClear ? 0 : 1;
+    let next;
+    switch (e.key) {
+      case 'ArrowRight':
+      case 'ArrowLeft': {
+        const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+        next = clamp(value + ((e.key === 'ArrowRight') !== rtl ? 1 : -1), min, count);
+        break;
+      }
+      case 'ArrowUp':
+        next = clamp(value + 1, min, count);
+        break;
+      case 'ArrowDown':
+        next = clamp(value - 1, min, count);
+        break;
+      case 'Home':
+        next = 1;
+        break;
+      case 'End':
+        next = count;
+        break;
+      case 'Backspace':
+      case 'Delete':
+        if (!allowClear) return;
+        next = 0;
+        break;
+      case ' ':
+      case 'Enter': {
+        const index = starEls.current.indexOf(e.target);
+        if (index === -1) return;
+        next = allowClear && index + 1 === value ? 0 : index + 1;
+        break;
+      }
+      default:
+        return;
+    }
+    e.preventDefault();
+    rootRef.current?.setAttribute('data-instant', 'true');
+    st.current.hover = null;
+    commit(next, false);
+    starEls.current[Math.max(next, 1) - 1]?.focus();
+  };
+
+  useEffect(() => {
+    const reset = () => {
+      st.current.pressing = false;
+      st.current.pointerId = null;
+      setHoverRef.current(null);
+    };
+    const onVisibility = () => {
+      if (document.hidden) reset();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', reset);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', reset);
+    };
+  }, []);
+
+  const Star = readOnly ? 'span' : 'button';
+  const shapeIcon = SHAPES[shape] || SHAPES.star;
+  const tipHeight = clamp(Math.round(size * 0.72), 25, 34);
+  const tipRoom = interactive && showTip ? tipHeight + Math.max(0, magnify - 1) * size + 5 : 0;
+
+  return (
+    <div
+      ref={rootRef}
+      role={readOnly ? 'img' : 'radiogroup'}
+      aria-label={readOnly ? `${value} of ${count}` : ariaLabel}
+      aria-disabled={disabled || undefined}
+      className={`peek-rating${className ? ` ${className}` : ''}`}
+      style={{
+        '--pr-active': activeColor,
+        '--pr-idle': idleColor,
+        '--pr-tip': tipColor,
+        '--pr-tip-height': tipHeight + 'px',
+        '--pr-tip-text': tipTextColor,
+        '--pr-size': `${size}px`,
+        '--pr-gap': `${Math.round(size * 0.22)}px`,
+        '--pr-room': `${lift + tipRoom}px`,
+        '--pr-rise': `${riseDuration}ms`
+      }}
+      onKeyDown={readOnly ? undefined : handleKeyDown}
+    >
+      <div
+        ref={rowRef}
+        className="peek-rating__row"
+        onPointerEnter={handlePointerEnter}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endPress}
+        onPointerCancel={endPress}
+        onLostPointerCapture={endPress}
+        onPointerLeave={handlePointerLeave}
+      >
+        {interactive && showTip ? <span ref={tipEl} className="peek-rating__tip" aria-hidden="true" /> : null}
+        {Array.from({ length: count }, (_, i) => {
+          const checked = value === i + 1;
+          const label = labels[i] ? `${i + 1} of ${count}, ${labels[i]}` : `${i + 1} of ${count}`;
+          return (
+            <Star
+              key={i}
+              ref={el => {
+                starEls.current[i] = el;
+              }}
+              type={readOnly ? undefined : 'button'}
+              className="peek-rating__star"
+              role={readOnly ? undefined : 'radio'}
+              aria-checked={readOnly ? undefined : checked}
+              onClick={e => {
+                if (interactive && e.detail === 0) commit(allowClear && checked ? 0 : i + 1, false);
+              }}
+              aria-label={readOnly ? undefined : label}
+              aria-hidden={readOnly || undefined}
+              tabIndex={!interactive ? -1 : (value === 0 ? i === 0 : checked) ? 0 : -1}
+            >
+              <span
+                ref={el => {
+                  liftEls.current[i] = el;
+                }}
+                className="peek-rating__lift"
+              >
+                <span
+                  ref={el => {
+                    glyphEls.current[i] = el;
+                  }}
+                  className="peek-rating__glyph"
+                >
+                  {icon ?? <HugeiconsIcon icon={shapeIcon} size={size} fill="currentColor" strokeWidth={1.5} />}
+                </span>
+              </span>
+            </Star>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+Expand snippet
+CSS
+
+.peek-rating {
+  --pr-active: #ffb627;
+  --pr-idle: #52525b;
+  --pr-tip: #202023;
+  --pr-tip-text: #f5f5f5;
+  --pr-size: 28px;
+  --pr-gap: 6px;
+  --pr-room: 31px;
+  --pr-rise: 320ms;
+  --pr-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  display: inline-flex;
+  font-family: inherit;
+  color: inherit;
+}
+
+.peek-rating[aria-disabled='true'] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.peek-rating__row {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  padding-top: var(--pr-room);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+
+Tilted Card
+A 3D card that tilts toward the cursor, with glare, a soft shadow, floating layers and a flip side.
+
+Preview
+Code
+
+
+Copy for AI
+Install
+CLI
+Manual
+
+npm
+·
+shadcn
+
+npx shadcn@latest add @react-bits/TiltedCard-JS-CSS
+Usage
+
+import TiltedCard, { TiltedCardLayer } from './TiltedCard';
+
+<TiltedCard
+  imageSrc="https://images.unsplash.com/photo-1778849097774-0ab2a873a858?w=900&q=80&auto=format&fit=crop"
+  altText="Sunset clouds"
+  captionText="Afterglow"
+  containerHeight="320px"
+  containerWidth="320px"
+  imageHeight="320px"
+  imageWidth="320px"
+  rotateAmplitude={12}
+  scaleOnHover={1.05}
+  glare={0.5}
+  shadow={0.5}
+  backContent={<p style={{ padding: 20 }}>The back of the card</p>}
+>
+  <TiltedCardLayer depth={30}>
+    <h3 style={{ position: 'absolute', left: 20, bottom: 16, color: '#fff' }}>Afterglow</h3>
+  </TiltedCardLayer>
+</TiltedCard>
+Code
+
+JavaScript
+
+Plain CSS
+
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import './TiltedCard.css';
+
+const FLIP_THRESHOLD = 6;
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+const parseColor = value => {
+  const text = String(value || '').trim();
+  const hex = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
+  if (hex) {
+    const full = hex[1].length === 3 ? hex[1].replace(/./g, digit => digit + digit) : hex[1];
+    return [0, 2, 4].map(index => parseInt(full.slice(index, index + 2), 16));
+  }
+  const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(text);
+  if (rgb) return [rgb[1], rgb[2], rgb[3]].map(channel => clamp(Math.round(parseFloat(channel)), 0, 255));
+  return null;
+};
+
+const toLength = value => (typeof value === 'number' ? `${value}px` : value);
+
+const smoother = t => {
+  const x = clamp(t, 0, 1);
+  return x * x * x * (x * (x * 6 - 15) + 10);
+};
+
+const step = (state, key, target, omega, zeta, dt) => {
+  const velocity = `v${key}`;
+  const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
+  const h = dt / steps;
+  for (let index = 0; index < steps; index++) {
+    state[velocity] += (omega * omega * (target - state[key]) - 2 * zeta * omega * state[velocity]) * h;
+    state[key] += state[velocity] * h;
+  }
+  const settled = Math.abs(target - state[key]) < 0.001 && Math.abs(state[velocity]) < 0.01;
+  if (settled) {
+    state[key] = target;
+    state[velocity] = 0;
+  }
+  return !settled;
+};
+
+export const TiltedCardLayer = ({ depth = 20, className = '', style, children }) => (
+  <div className={`tilted-card__layer ${className}`.trim()} style={{ '--tc-depth': depth, ...style }}>
+    {children}
+  </div>
+);
+
+const TiltedCard = ({
+  imageSrc,
+  altText = 'Tilted card image',
+  captionText = '',
+  containerHeight = '300px',
+  containerWidth = '100%',
+  imageHeight = '300px',
+  imageWidth = '300px',
+  scaleOnHover = 1.05,
+  rotateAmplitude = 12,
+  showTooltip = true,
+  overlayContent = null,
+  displayOverlayContent = false,
+  overlayDepth = 30,
+  children,
+  backContent = null,
+  flipOnClick = true,
+  flipped,
+  onFlip,
+  radius = 15,
+  perspective = 800,
+  smoothness = 0.6,
+  glare = 0.5,
+  glareColor = '#ffffff',
+  shadow = 0.5,
+  parallax = 1,
+  axis = 'both',
+  reverse = false,
+  trackWindow = false,
+  floating = false,
+  gyroscope = true,
+  intro = true,
+  introDelay = 0,
+  onClick,
+  className = '',
+  style
+}) => {
+  const figureRef = useRef(null);
+  const bodyRef = useRef(null);
+  const shadowRef = useRef(null);
+  const captionRef = useRef(null);
+  const wakeRef = useRef(null);
+  const flipRef = useRef(null);
+  const [innerFlipped, setInnerFlipped] = useState(false);
+  const controlled = typeof flipped === 'boolean';
+  const isFlipped = Boolean(backContent) && (controlled ? flipped : innerFlipped);
+
+  const settings = {
+    amplitude: clamp(rotateAmplitude, 0, 60),
+    scale: Math.max(0.5, scaleOnHover),
+    smoothness: clamp(smoothness, 0, 1),
+    glare: clamp(glare, 0, 1),
+    shadow: clamp(shadow, 0, 1),
+    parallax: Math.max(0, parallax),
+    axis,
+    reverse,
+    trackWindow,
+    floating,
+    gyroscope,
+    intro,
+    introDelay: Math.max(0, introDelay),
+    flippable: Boolean(backContent) && flipOnClick,
+    interactive: (Boolean(backContent) && flipOnClick) || Boolean(onClick),
+    flipped: isFlipped,
+    tooltip: showTooltip && Boolean(captionText)
+  };
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+
+  useEffect(() => {
+    wakeRef.current?.();
+  });
+
+  useEffect(() => {
+    const figure = figureRef.current;
+    const body = bodyRef.current;
+    if (!figure || !body) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const state = {
+      rx: 0,
+      vrx: 0,
+      ry: 0,
+      vry: 0,
+      lift: 0,
+      vlift: 0,
+      ty: 0,
+      vty: 0,
+      flip: 0,
+      vflip: 0,
+      press: 0,
+      vpress: 0,
+      tip: 0,
+      vtip: 0,
+      shown: 0,
+      vshown: 0,
+      tx: 0,
+      tyy: 0
+    };
+    const pointer = { nx: 0, ny: 0, x: 0, y: 0, inside: false, mouse: false, seen: false, vx: 0, last: 0 };
+    const press = { active: false, x: 0, y: 0, moved: false };
+    const tilt = { gamma: 0, beta: 0, baseGamma: 0, baseBeta: 0, calibrated: false, live: false, asked: false };
+    let opacity = 1;
+    let entered = true;
+    let introAt = -1;
+    let time = Math.random() * 10;
+    let focused = false;
+    let raf = 0;
+    let last = 0;
+    let visible = true;
+
+    if (settingsRef.current.intro && !reduced) {
+      entered = false;
+      opacity = 0;
+      state.rx = 16;
+      state.ty = 22;
+      body.style.opacity = '0';
+    }
+
+    const frame = now => {
+      raf = 0;
+      const s = settingsRef.current;
+      const dt = clamp((now - last) / 1000 || 0, 0, 0.05);
+      last = Math.max(last, now);
+      time += dt;
+      let busy = false;
+
+      const amplitude = s.amplitude * (reduced ? 0.3 : 1);
+      const hovering = pointer.inside && pointer.mouse;
+      const touching = press.active && !pointer.mouse;
+      const following = hovering || touching || (s.trackWindow && pointer.seen && !coarse);
+      let inputX = 0;
+      let inputY = 0;
+      if (following) {
+        inputX = pointer.nx;
+        inputY = pointer.ny;
+      } else if (tilt.live && s.gyroscope) {
+        inputX = clamp((tilt.gamma - tilt.baseGamma) / 22, -1, 1);
+        inputY = clamp((tilt.beta - tilt.baseBeta) / 22, -1, 1);
+        tilt.baseGamma += (tilt.gamma - tilt.baseGamma) * (1 - Math.exp(-dt / 4));
+        tilt.baseBeta += (tilt.beta - tilt.baseBeta) * (1 - Math.exp(-dt / 4));
+        busy = true;
+      } else if (s.floating && !reduced && visible) {
+        inputX = 0.32 * Math.sin(time * 0.62) + 0.12 * Math.sin(time * 1.31 + 0.7);
+        inputY = 0.26 * Math.sin(time * 0.83 + 1.9) + 0.1 * Math.sin(time * 1.57);
+        busy = true;
+      }
+      if (s.axis === 'horizontal') inputY = 0;
+      if (s.axis === 'vertical') inputX = 0;
+      const sign = s.reverse ? -1 : 1;
+
+      const omega = 20 * Math.pow(0.2, s.smoothness);
+      const zeta = 1 - 0.3 * s.smoothness;
+      const lifted = hovering || touching || focused ? 1 : 0;
+
+      if (!entered && introAt >= 0 && now >= introAt) entered = true;
+      const settle = entered || !s.intro || reduced;
+      busy = step(state, 'rx', settle ? -inputY * amplitude * sign : state.rx, omega, zeta, dt) || busy;
+      busy = step(state, 'ry', settle ? inputX * amplitude * sign : state.ry, omega, zeta, dt) || busy;
+      busy =
+        step(
+          state,
+          'ty',
+          settle ? (s.floating && !following && !reduced ? -4 * Math.sin(time * 0.9) : 0) : state.ty,
+          omega * 0.8,
+          0.9,
+          dt
+        ) || busy;
+      busy = step(state, 'lift', lifted, omega, Math.max(zeta, 0.85), dt) || busy;
+      busy = step(state, 'flip', s.flipped ? 180 : 0, reduced ? 18 : 9.5, 0.72, dt) || busy;
+      busy = step(state, 'press', press.active && !press.moved && s.interactive ? 1 : 0, 26, 0.8, dt) || busy;
+      if (settle && opacity < 1) {
+        opacity = Math.min(1, opacity + dt / 0.45);
+        busy = true;
+      }
+
+      const active = lifted > 0 || state.lift > 0.01;
+      if (active !== figure.hasAttribute('data-active')) figure.toggleAttribute('data-active', active);
+      const scale = 1 + (s.scale - 1) * state.lift - 0.02 * state.press;
+      const rx = state.rx;
+      const ry = state.ry;
+      const radiansX = (rx * Math.PI) / 180;
+      const radiansY = (ry * Math.PI) / 180;
+      body.style.transform = `translate3d(0, ${state.ty.toFixed(2)}px, 0) rotateX(${rx.toFixed(3)}deg) rotateY(${(ry + state.flip).toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+      body.style.opacity = opacity < 1 ? smoother(opacity).toFixed(3) : '';
+      body.style.setProperty('--tc-px', (Math.sin(radiansY) * s.parallax).toFixed(4));
+      body.style.setProperty('--tc-py', (-Math.sin(radiansX) * s.parallax).toFixed(4));
+      const reach = Math.max(amplitude, 1);
+      body.style.setProperty('--tc-gx', `${(50 + (ry / reach) * 46).toFixed(2)}%`);
+      body.style.setProperty('--tc-gy', `${(50 - (rx / reach) * 46).toFixed(2)}%`);
+      const energy = Math.min(1, Math.hypot(rx, ry) / reach);
+      body.style.setProperty(
+        '--tc-glare',
+        (s.glare * Math.max(state.lift, energy) * (opacity < 1 ? smoother(opacity) : 1)).toFixed(3)
+      );
+
+      const shade = shadowRef.current;
+      if (shade) {
+        const strength = s.shadow * (opacity < 1 ? smoother(opacity) : 1);
+        const offsetX = -Math.sin(radiansY) * 22;
+        const offsetY = 12 + 16 * state.lift + Math.sin(radiansX) * 18 - state.ty * 0.6;
+        const turn = Math.abs(Math.cos((state.flip * Math.PI) / 180));
+        const spread = scale * (0.86 + 0.04 * state.lift);
+        shade.style.transform = `translate3d(${offsetX.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0) scale(${(spread * (0.2 + 0.8 * turn)).toFixed(4)}, ${spread.toFixed(4)})`;
+        shade.style.opacity = (strength * (0.6 + 0.4 * state.lift)).toFixed(3);
+      }
+
+      const caption = captionRef.current;
+      if (caption) {
+        const show = s.tooltip && hovering ? 1 : 0;
+        busy = step(state, 'shown', show, 16, 1, dt) || busy;
+        const follow = 1 - Math.exp(-dt / 0.035);
+        state.tx += (pointer.x - state.tx) * follow;
+        state.tyy += (pointer.y - state.tyy) * follow;
+        if (Math.abs(pointer.x - state.tx) + Math.abs(pointer.y - state.tyy) > 0.2) busy = true;
+        pointer.vx *= Math.exp(-dt / 0.08);
+        busy = step(state, 'tip', reduced ? 0 : clamp(-pointer.vx * 0.012, -14, 14), 18, 0.62, dt) || busy;
+        caption.style.transform = `translate3d(${state.tx.toFixed(1)}px, ${state.tyy.toFixed(1)}px, 0) rotate(${state.tip.toFixed(2)}deg)`;
+        caption.style.opacity = Math.max(0, state.shown).toFixed(3);
+      }
+
+      if ((busy || (!settle && s.intro)) && visible) raf = requestAnimationFrame(frame);
+    };
+
+    const wake = () => {
+      if (raf || !visible) return;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
+    wakeRef.current = wake;
+
+    const locate = (event, area) => {
+      const rect = area.getBoundingClientRect();
+      return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+        width: Math.max(1, rect.width),
+        height: Math.max(1, rect.height)
+      };
+    };
+
+    const track = event => {
+      const spot = locate(event, figure);
+      const now = performance.now();
+      const elapsed = Math.max(8, now - (pointer.last || now - 16)) / 1000;
+      const dx = spot.x - pointer.x;
+      pointer.vx += (dx / elapsed - pointer.vx) * 0.5;
+      pointer.last = now;
+      pointer.x = spot.x;
+      pointer.y = spot.y;
+      pointer.nx = clamp((spot.x - spot.width / 2) / (spot.width / 2), -1, 1);
+      pointer.ny = clamp((spot.y - spot.height / 2) / (spot.height / 2), -1, 1);
+    };
+
+    const onEnter = event => {
+      pointer.inside = true;
+      pointer.mouse = event.pointerType === 'mouse' || event.pointerType === 'pen';
+      const spot = locate(event, figure);
+      pointer.x = spot.x;
+      pointer.y = spot.y;
+      state.tx = spot.x;
+      state.tyy = spot.y;
+      pointer.vx = 0;
+      track(event);
+      wake();
+    };
+    const onMove = event => {
+      pointer.mouse = event.pointerType === 'mouse' || event.pointerType === 'pen';
+      if (!pointer.inside && pointer.mouse) {
+        pointer.inside = true;
+        const spot = locate(event, figure);
+        pointer.x = spot.x;
+        pointer.y = spot.y;
+        state.tx = spot.x;
+        state.tyy = spot.y;
+        pointer.vx = 0;
+      }
+      track(event);
+      if (press.active && Math.hypot(event.clientX - press.x, event.clientY - press.y) > FLIP_THRESHOLD)
+        press.moved = true;
+      wake();
+    };
+    const onLeave = () => {
+      pointer.inside = false;
+      pointer.vx = 0;
+      wake();
+    };
+    const onWindowMove = event => {
+      if (pointer.inside && pointer.mouse && !figure.contains(event.target)) onLeave();
+      if (!settingsRef.current.trackWindow || pointer.inside) return;
+      const rect = figure.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      pointer.seen = true;
+      pointer.nx = clamp((event.clientX - cx) / Math.max(1, window.innerWidth / 2), -1, 1);
+      pointer.ny = clamp((event.clientY - cy) / Math.max(1, window.innerHeight / 2), -1, 1);
+      wake();
+    };
+    const onWindowLeave = () => {
+      pointer.seen = false;
+      wake();
+    };
+
+    const askMotion = () => {
+      const s = settingsRef.current;
+      if (!s.gyroscope || !coarse || tilt.asked) return;
+      tilt.asked = true;
+      const request = window.DeviceOrientationEvent?.requestPermission;
+      if (typeof request === 'function') request.call(window.DeviceOrientationEvent).catch(() => {});
+    };
+
+    const onDown = event => {
+      press.active = true;
+      press.moved = false;
+      press.x = event.clientX;
+      press.y = event.clientY;
+      pointer.mouse = event.pointerType === 'mouse' || event.pointerType === 'pen';
+      if (!pointer.mouse) {
+        pointer.inside = true;
+        track(event);
+      }
+      askMotion();
+      wake();
+    };
+    const onUp = event => {
+      if (!press.active) return;
+      press.active = false;
+      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') pointer.inside = false;
+      wake();
+    };
+    const onCancel = () => {
+      press.active = false;
+      press.moved = true;
+      pointer.inside = false;
+      wake();
+    };
+
+    const onOrientation = event => {
+      if (event.gamma == null || event.beta == null) return;
+      tilt.gamma = event.gamma;
+      tilt.beta = event.beta;
+      if (!tilt.calibrated) {
+        tilt.baseGamma = event.gamma;
+        tilt.baseBeta = event.beta;
+        tilt.calibrated = true;
+      }
+      tilt.live = coarse;
+      wake();
+    };
+
+    flipRef.current = () => {
+      if (press.moved) return false;
+      return true;
+    };
+
+    const onFocus = () => {
+      focused = figure.matches(':focus-visible');
+      wake();
+    };
+    const onBlur = () => {
+      focused = false;
+      wake();
+    };
+
+    figure.addEventListener('pointerenter', onEnter);
+    figure.addEventListener('pointermove', onMove);
+    figure.addEventListener('pointerleave', onLeave);
+    figure.addEventListener('pointerdown', onDown);
+    figure.addEventListener('focus', onFocus);
+    figure.addEventListener('blur', onBlur);
+    window.addEventListener('pointerup', onUp, { passive: true });
+    window.addEventListener('pointercancel', onCancel, { passive: true });
+    window.addEventListener('pointermove', onWindowMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onWindowLeave);
+    window.addEventListener('deviceorientation', onOrientation);
+
+    const observer = new IntersectionObserver(entries => {
+      visible = entries.some(entry => entry.isIntersecting);
+      if (visible && !entered && introAt < 0) introAt = performance.now() + settingsRef.current.introDelay;
+      wake();
+    });
+    observer.observe(figure);
+
+    wake();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      wakeRef.current = null;
+      flipRef.current = null;
+      observer.disconnect();
+      figure.removeEventListener('pointerenter', onEnter);
+      figure.removeEventListener('pointermove', onMove);
+      figure.removeEventListener('pointerleave', onLeave);
+      figure.removeEventListener('pointerdown', onDown);
+      figure.removeEventListener('focus', onFocus);
+      figure.removeEventListener('blur', onBlur);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('pointermove', onWindowMove);
+      document.documentElement.removeEventListener('pointerleave', onWindowLeave);
+      window.removeEventListener('deviceorientation', onOrientation);
+    };
+  }, []);
+
+  const flippable = Boolean(backContent) && flipOnClick;
+  const interactive = flippable || Boolean(onClick);
+
+  const toggle = () => {
+    const next = !isFlipped;
+    if (!controlled) setInnerFlipped(next);
+    onFlip?.(next);
+  };
+
+  const activate = event => {
+    if (flipRef.current && !flipRef.current()) return;
+    if (flippable) toggle();
+    onClick?.(event);
+  };
+
+  const onKeyDown = event => {
+    if (!interactive || event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    if (flippable) toggle();
+    onClick?.(event);
+  };
+
+  const corner = toLength(radius);
+  const glareRgb = (parseColor(glareColor) || [255, 255, 255]).join(', ');
+  const bleed = Math.ceil(Math.sin((clamp(rotateAmplitude, 0, 60) * Math.PI) / 180) * 24 * Math.max(0, parallax)) + 1;
+
+  return (
+    <figure
+      ref={figureRef}
+      className={`tilted-card ${className}`.trim()}
+      style={{
+        width: toLength(containerWidth),
+        height: toLength(containerHeight),
+        perspective: toLength(perspective),
+        ...style
+      }}
+      data-interactive={interactive ? '' : undefined}
+      data-flipped={isFlipped ? '' : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      role={interactive ? 'button' : undefined}
+      aria-pressed={flippable ? isFlipped : undefined}
+      aria-label={interactive ? captionText || altText : undefined}
+      onClick={interactive ? activate : undefined}
+      onKeyDown={onKeyDown}
+    >
+      <div
+        ref={shadowRef}
+        className="tilted-card__shadow"
+        aria-hidden="true"
+        style={{ width: toLength(imageWidth), height: toLength(imageHeight), borderRadius: corner }}
+      />
+      <div
+        ref={bodyRef}
+        className="tilted-card__body"
+        style={{
+          width: toLength(imageWidth),
+          height: toLength(imageHeight),
+          '--tc-radius': corner,
+          '--tc-glare-rgb': glareRgb
+        }}
+      >
+        <div className="tilted-card__face tilted-card__front">
+          {imageSrc && (
+            <img
+              className="tilted-card__img"
+              src={imageSrc}
+              alt={altText}
+              draggable={false}
+              style={{
+                '--tc-depth': -24,
+                top: `-${bleed}px`,
+                left: `-${bleed}px`,
+                width: `calc(100% + ${bleed * 2}px)`,
+                height: `calc(100% + ${bleed * 2}px)`
+              }}
+            />
+          )}
+          {children}
+          <span className="tilted-card__glare" aria-hidden="true" />
+          <span className="tilted-card__rim" aria-hidden="true" />
+          <span className="tilted-card__edge" aria-hidden="true" />
+        </div>
+        {backContent && (
+          <div className="tilted-card__face tilted-card__back" aria-hidden={!isFlipped}>
+            {backContent}
+            <span className="tilted-card__glare" aria-hidden="true" />
+            <span className="tilted-card__rim" aria-hidden="true" />
+            <span className="tilted-card__edge" aria-hidden="true" />
+          </div>
+        )}
+        {displayOverlayContent && overlayContent && (
+          <div className="tilted-card__overlay" style={{ '--tc-lift': `${overlayDepth}px` }}>
+            {overlayContent}
+          </div>
+        )}
+      </div>
+      {showTooltip && captionText && (
+        <figcaption ref={captionRef} className="tilted-card__caption">
+          {captionText}
+        </figcaption>
+      )}
+    </figure>
+  );
+};
+
+export default TiltedCard;
+Expand snippet
+CSS
+
+.tilted-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  outline: none;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tilted-card[data-interactive] {
+  cursor: pointer;
+}
+
+.tilted-card[data-active] {
+  z-index: 2;
+}
+
+.tilted-card__shadow {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  background: var(--tc-shadow-color, rgba(0, 0, 0, 0.55));
+  filter: blur(20px);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.tilted-card__body {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  transform-style: preserve-3d;
+}
+
+.tilted-card__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--tc-radius);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  isolation: isolate;
+}
+
+.tilted-card__back {
+  transform: rotateY(180deg);
+}
+
+.tilted-card__img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.tilted-card__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.tilted-card__img,
+.tilted-card__layer {
+  transform: translate3d(
+    calc(var(--tc-px, 0) * var(--tc-depth, 0) * 1px),
+    calc(var(--tc-py, 0) * var(--tc-depth, 0) * 1px),
+    0
+  );
+}
+
+.tilted-card__glare {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: radial-gradient(
+    farthest-corner circle at var(--tc-gx, 50%) var(--tc-gy, 50%),
+    rgba(var(--tc-glare-rgb, 255, 255, 255), calc(var(--tc-glare, 0) * 0.34)) 0%,
+    rgba(var(--tc-glare-rgb, 255, 255, 255), calc(var(--tc-glare, 0) * 0.331)) 9%,
+    rgba(var(--tc-glare-rgb, 255, 255, 255), calc(var(--tc-glare, 0) * 0.285)) 18%,
+    rgba(var(--tc-glare-rgb, 255, 255, 255), calc(var(--tc-glare, 0) * 0.202)) 27%,
+    rgba(var(--tc-glare-rgb, 255, 255, 255), calc(var(--tc-glare, 0) * 0.108)) 36%,
+    rgba(var(--tc-glare-rgb, 255, 255, 255), calc(var(--tc-glare, 0) * 0.035)) 45%,
+    rgba(var(--tc-glare-rgb, 255, 255, 255), calc(var(--tc-glare, 0) * 0.003)) 54%,
+    rgba(var(--tc-glare-rgb, 255, 255, 255), 0) 60%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.tilted-card__rim {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px var(--tc-rim-color, rgba(255, 255, 255, 0.08)),
+    inset 0 1px 0 var(--tc-rim-light, rgba(255, 255, 255, 0.12));
+  pointer-events: none;
+}
+
+.tilted-card__edge {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  box-sizing: border-box;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    farthest-side circle at var(--tc-gx, 50%) var(--tc-gy, 50%),
+    rgba(var(--tc-glare-rgb, 255, 255, 255), calc(var(--tc-glare, 0) * 0.85)) 0%,
+    rgba(var(--tc-glare-rgb, 255, 255, 255), calc(var(--tc-glare, 0) * 0.71)) 18%,
+    rgba(var(--tc-glare-rgb, 255, 255, 255), calc(var(--tc-glare, 0) * 0.43)) 36%,
+    rgba(var(--tc-glare-rgb, 255, 255, 255), calc(var(--tc-glare, 0) * 0.16)) 54%,
+    rgba(var(--tc-glare-rgb, 255, 255, 255), calc(var(--tc-glare, 0) * 0.02)) 72%,
+    rgba(var(--tc-glare-rgb, 255, 255, 255), 0) 85%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.tilted-card:focus-visible .tilted-card__rim {
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.7),
+    inset 0 0 0 3px rgba(0, 0, 0, 0.35);
+}
+
+.tilted-card__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform: translateZ(var(--tc-lift, 30px));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.tilted-card__caption {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  margin: 16px 0 0 14px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(24, 24, 27, 0.08),
+    0 8px 18px -8px rgba(0, 0, 0, 0.45);
+  color: #18181b;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+
+
+
+
+Preview
+Code
+components/ui/orbiting-circles-demo.tsx
+Copy
+import { OrbitingCircles } from "@/registry/magicui/orbiting-circles"
+export function OrbitingCirclesDemo() {
+  return (
+    <div className="relative flex h-[500px] w-full flex-col items-center justify-center overflow-hidden">
+      <OrbitingCircles iconSize={40}>
+        <Icons.whatsapp />
+        <Icons.notion />
+        <Icons.openai />
+        <Icons.googleDrive />
+        <Icons.whatsapp />
+      </OrbitingCircles>
+      <OrbitingCircles iconSize={30} radius={100} reverse speed={2}>
+        <Icons.whatsapp />
+        <Icons.notion />
+        <Icons.openai />
+        <Icons.googleDrive />
+      </OrbitingCircles>
+    </div>
+  )
+}
+const Icons = {
+  gitHub: () => (
+    <svg width="100" height="100" viewBox="0 0 438.549 438.549">
+      <path
+        fill="currentColor"
+        d="M409.132 114.573c-19.608-33.596-46.205-60.194-79.798-79.8-33.598-19.607-70.277-29.408-110.063-29.408-39.781 0-76.472 9.804-110.063 29.408-33.596 19.605-60.192 46.204-79.8 79.8C9.803 148.168 0 184.854 0 224.63c0 47.78 13.94 90.745 41.827 128.906 27.884 38.164 63.906 64.572 108.063 79.227 5.14.954 8.945.283 11.419-1.996 2.475-2.282 3.711-5.14 3.711-8.562 0-.571-.049-5.708-.144-15.417a2549.81 2549.81 0 01-.144-25.406l-6.567 1.136c-4.187.767-9.469 1.092-15.846 1-6.374-.089-12.991-.757-19.842-1.999-6.854-1.231-13.229-4.086-19.13-8.559-5.898-4.473-10.085-10.328-12.56-17.556l-2.855-6.57c-1.903-4.374-4.899-9.233-8.992-14.559-4.093-5.331-8.232-8.945-12.419-10.848l-1.999-1.431c-1.332-.951-2.568-2.098-3.711-3.429-1.142-1.331-1.997-2.663-2.568-3.997-.572-1.335-.098-2.43 1.427-3.289 1.525-.859 4.281-1.276 8.28-1.276l5.708.853c3.807.763 8.516 3.042 14.133 6.851 5.614 3.806 10.229 8.754 13.846 14.842 4.38 7.806 9.657 13.754 15.846 17.847 6.184 4.093 12.419 6.136 18.699 6.136 6.28 0 11.704-.476 16.274-1.423 4.565-.952 8.848-2.383 12.847-4.285 1.713-12.758 6.377-22.559 13.988-29.41-10.848-1.14-20.601-2.857-29.264-5.14-8.658-2.286-17.605-5.996-26.835-11.14-9.235-5.137-16.896-11.516-22.985-19.126-6.09-7.614-11.088-17.61-14.987-29.979-3.901-12.374-5.852-26.648-5.852-42.826 0-23.035 7.52-42.637 22.557-58.817-7.044-17.318-6.379-36.732 1.997-58.24 5.52-1.715 13.706-.428 24.554 3.853 10.85 4.283 18.794 7.952 23.84 10.994 5.046 3.041 9.089 5.618 12.135 7.708 17.705-4.947 35.976-7.421 54.818-7.421s37.117 2.474 54.823 7.421l10.849-6.849c7.419-4.57 16.18-8.758 26.262-12.565 10.088-3.805 17.802-4.853 23.134-3.138 8.562 21.509 9.325 40.922 2.279 58.24 15.036 16.18 22.559 35.787 22.559 58.817 0 16.178-1.958 30.497-5.853 42.966-3.9 12.471-8.941 22.457-15.125 29.979-6.191 7.521-13.901 13.85-23.131 18.986-9.232 5.14-18.182 8.85-26.84 11.136-8.662 2.286-18.415 4.004-29.263 5.146 9.894 8.562 14.842 22.077 14.842 40.539v60.237c0 3.422 1.19 6.279 3.572 8.562 2.379 2.279 6.136 2.95 11.276 1.995 44.163-14.653 80.185-41.062 108.068-79.226 27.88-38.161 41.825-81.126 41.825-128.906-.01-39.771-9.818-76.454-29.414-110.049z"
+      />
+    </svg>
+  ),
+  notion: () => (
+    <svg
+      width="100"
+      height="100"
+      viewBox="0 0 100 100"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M6.017 4.313l55.333 -4.087c6.797 -0.583 8.543 -0.19 12.817 2.917l17.663 12.443c2.913 2.14 3.883 2.723 3.883 5.053v68.243c0 4.277 -1.553 6.807 -6.99 7.193L24.467 99.967c-4.08 0.193 -6.023 -0.39 -8.16 -3.113L3.3 79.94c-2.333 -3.113 -3.3 -5.443 -3.3 -8.167V11.113c0 -3.497 1.553 -6.413 6.017 -6.8z"
+        fill="#ffffff"
+      />
+      <path
+        d="M61.35 0.227l-55.333 4.087C1.553 4.7 0 7.617 0 11.113v60.66c0 2.723 0.967 5.053 3.3 8.167l13.007 16.913c2.137 2.723 4.08 3.307 8.16 3.113l64.257 -3.89c5.433 -0.387 6.99 -2.917 6.99 -7.193V20.64c0 -2.21 -0.873 -2.847 -3.443 -4.733L74.167 3.143c-4.273 -3.107 -6.02 -3.5 -12.817 -2.917zM25.92 19.523c-5.247 0.353 -6.437 0.433 -9.417 -1.99L8.927 11.507c-0.77 -0.78 -0.383 -1.753 1.557 -1.947l53.193 -3.887c4.467 -0.39 6.793 1.167 8.54 2.527l9.123 6.61c0.39 0.197 1.36 1.36 0.193 1.36l-54.933 3.307 -0.68 0.047zM19.803 88.3V30.367c0 -2.53 0.777 -3.697 3.103 -3.893L86 22.78c2.14 -0.193 3.107 1.167 3.107 3.693v57.547c0 2.53 -0.39 4.67 -3.883 4.863l-60.377 3.5c-3.493 0.193 -5.043 -0.97 -5.043 -4.083zm59.6 -54.827c0.387 1.75 0 3.5 -1.75 3.7l-2.91 0.577v42.773c-2.527 1.36 -4.853 2.137 -6.797 2.137 -3.107 0 -3.883 -0.973 -6.21 -3.887l-19.03 -29.94v28.967l6.02 1.363s0 3.5 -4.857 3.5l-13.39 0.777c-0.39 -0.78 0 -2.723 1.357 -3.11l3.497 -0.97v-38.3L30.48 40.667c-0.39 -1.75 0.58 -4.277 3.3 -4.473l14.367 -0.967 19.8 30.327v-26.83l-5.047 -0.58c-0.39 -2.143 1.163 -3.7 3.103 -3.89l13.4 -0.78z"
+        fill="#000000"
+        fillRule="evenodd"
+        clipRule="evenodd"
+      />
+    </svg>
+  ),
+  openai: () => (
+    <svg
+      width="100"
+      height="100"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+      className="fill-black dark:fill-white"
+    >
+      <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z" />
+    </svg>
+  ),
+  googleDrive: () => (
+    <svg
+      width="100"
+      height="100"
+      viewBox="0 0 87.3 78"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z"
+        fill="#0066da"
+      />
+      <path
+        d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z"
+        fill="#00ac47"
+      />
+      <path
+        d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z"
+        fill="#ea4335"
+      />
+      <path
+        d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z"
+        fill="#00832d"
+      />
+      <path
+        d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z"
+        fill="#2684fc"
+      />
+      <path
+        d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z"
+        fill="#ffba00"
+      />
+    </svg>
+  ),
+  whatsapp: () => (
+    <svg
+      width="100"
+      height="100"
+      viewBox="0 0 175.216 175.552"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient
+          id="b"
+          x1="85.915"
+          x2="86.535"
+          y1="32.567"
+          y2="137.092"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stopColor="#57d163" />
+          <stop offset="1" stopColor="#23b33a" />
+        </linearGradient>
+        <filter
+          id="a"
+          width="1.115"
+          height="1.114"
+          x="-.057"
+          y="-.057"
+          colorInterpolationFilters="sRGB"
+        >
+          <feGaussianBlur stdDeviation="3.531" />
+        </filter>
+      </defs>
+      <path
+        d="m54.532 138.45 2.235 1.324c9.387 5.571 20.15 8.518 31.126 8.523h.023c33.707 0 61.139-27.426 61.153-61.135.006-16.335-6.349-31.696-17.895-43.251A60.75 60.75 0 0 0 87.94 25.983c-33.733 0-61.166 27.423-61.178 61.13a60.98 60.98 0 0 0 9.349 32.535l1.455 2.312-6.179 22.558zm-40.811 23.544L24.16 123.88c-6.438-11.154-9.825-23.808-9.821-36.772.017-40.556 33.021-73.55 73.578-73.55 19.681.01 38.154 7.669 52.047 21.572s21.537 32.383 21.53 52.037c-.018 40.553-33.027 73.553-73.578 73.553h-.032c-12.313-.005-24.412-3.094-35.159-8.954zm0 0"
+        fill="#b3b3b3"
+        filter="url(#a)"
+      />
+      <path
+        d="m12.966 161.238 10.439-38.114a73.42 73.42 0 0 1-9.821-36.772c.017-40.556 33.021-73.55 73.578-73.55 19.681.01 38.154 7.669 52.047 21.572s21.537 32.383 21.53 52.037c-.018 40.553-33.027 73.553-73.578 73.553h-.032c-12.313-.005-24.412-3.094-35.159-8.954z"
+        fill="#ffffff"
+      />
+      <path
+        d="M87.184 25.227c-33.733 0-61.166 27.423-61.178 61.13a60.98 60.98 0 0 0 9.349 32.535l1.455 2.312-6.179 22.559 23.146-6.069 2.235 1.324c9.387 5.571 20.15 8.518 31.126 8.524h.023c33.707 0 61.14-27.426 61.153-61.135a60.75 60.75 0 0 0-17.895-43.251 60.75 60.75 0 0 0-43.235-17.929z"
+        fill="url(#linearGradient1780)"
+      />
+      <path
+        d="M87.184 25.227c-33.733 0-61.166 27.423-61.178 61.13a60.98 60.98 0 0 0 9.349 32.535l1.455 2.313-6.179 22.558 23.146-6.069 2.235 1.324c9.387 5.571 20.15 8.517 31.126 8.523h.023c33.707 0 61.14-27.426 61.153-61.135a60.75 60.75 0 0 0-17.895-43.251 60.75 60.75 0 0 0-43.235-17.928z"
+        fill="url(#b)"
+      />
+      <path
+        d="M68.772 55.603c-1.378-3.061-2.828-3.123-4.137-3.176l-3.524-.043c-1.226 0-3.218.46-4.902 2.3s-6.435 6.287-6.435 15.332 6.588 17.785 7.506 19.013 12.718 20.381 31.405 27.75c15.529 6.124 18.689 4.906 22.061 4.6s10.877-4.447 12.408-8.74 1.532-7.971 1.073-8.74-1.685-1.226-3.525-2.146-10.877-5.367-12.562-5.981-2.91-.919-4.137.921-4.746 5.979-5.819 7.206-2.144 1.381-3.984.462-7.76-2.861-14.784-9.124c-5.465-4.873-9.154-10.891-10.228-12.73s-.114-2.835.808-3.751c.825-.824 1.838-2.147 2.759-3.22s1.224-1.84 1.836-3.065.307-2.301-.153-3.22-4.032-10.011-5.666-13.647"
+        fill="#ffffff"
+        fillRule="evenodd"
+      />
+    </svg>
+  ),
+}
+Installation
+CLI
+Manual
+pnpm
+npm
+yarn
+bun
+pnpm dlx shadcn@latest add @magicui/orbiting-circles
+Copy
+Usage
+Copy
+import { File, Search, Settings } from "lucide-react"
+ 
+import { OrbitingCircles } from "@/components/ui/orbiting-circles"
+Copy
+<div className="relative h-[500px] w-full overflow-hidden">
+  <OrbitingCircles>
+    <File />
+    <Settings />
+    <File />
+  </OrbitingCircles>
+  <OrbitingCircles radius={100} reverse>
+    <File />
+    <Settings />
+    <File />
+    <Search />
+  </OrbitingCircles>
+</div>
+
+
+
+
+
+all informatio in screenshot
+make frontend from react.js make mobile frendly and seo optimize
+
+
+
+
+Order Page Purpose
+1 Home First impression, company introduction, key services and CTA.
+2 About Us Company background, vision, mission, team and expertise.
+3 Our Services Overview of all services offered.
+4 Industries We Serve Industries and business sectors you work with.
+5 Our Work / Portfolio Projects, case studies and client success stories.
+
+6 Blog / Insights Articles, industry updates and useful resources.
+7 Testomonial all in marquee side scrolling automatic
+9 Add your review section :- name company name select stars and add note , submit button
+10 Contact Us Contact information, inquiry form and location.
+
+11.11. WHATSAPP INTEGRATION
+
+WhatsApp Number: +91 9325992755
+flotting button on what's app
+
+
+i want in this sequence
+
+
+
+add mostasthetic text style 
+
+and use the colours all our the website just like our logo colour and add scroll animation , hover animation car animation 
