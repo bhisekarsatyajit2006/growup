@@ -749,8 +749,8 @@
   box-shadow: 0 8px 24px rgba(5, 14, 31, 0.12);
   -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
-  -webkit-perspective: 1800px;
-  perspective: 1800px;
+  -webkit-perspective: 2200px;
+  perspective: 2200px;
   display: flex;
   align-items: stretch;
   justify-content: center;
@@ -775,8 +775,8 @@
   transform: translate3d(0, 0, 0) rotateY(0deg);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  -webkit-transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+  -webkit-transition: transform 1.15s cubic-bezier(0.24, 0.72, 0.28, 1), opacity 0.65s ease;
+  transition: transform 1.15s cubic-bezier(0.24, 0.72, 0.28, 1), opacity 0.65s ease;
   will-change: transform;
   box-shadow: 0 6px 18px rgba(5, 14, 31, 0.18);
   display: flex;
@@ -787,27 +787,29 @@
 
 @media (hover: hover) and (pointer: fine) {
   .gu-service-book:hover .gu-service-cover {
-    -webkit-transform: translate3d(0, 0, 0) rotateY(-82deg);
-    transform: translate3d(0, 0, 0) rotateY(-82deg);
+    -webkit-transform: translate3d(0, 0, 0) rotateY(-86deg);
+    transform: translate3d(0, 0, 0) rotateY(-86deg);
     pointer-events: none;
   }
 }
 
 .gu-service-book[data-open='true'] .gu-service-cover {
-  -webkit-transform: translate3d(0, 0, 0) rotateY(-82deg);
-  transform: translate3d(0, 0, 0) rotateY(-82deg);
+  -webkit-transform: translate3d(0, 0, 0) rotateY(-86deg);
+  transform: translate3d(0, 0, 0) rotateY(-86deg);
   pointer-events: none;
 }
 
 .gu-service-book:has(:focus-visible) .gu-service-cover {
-  -webkit-transform: translate3d(0, 0, 0) rotateY(-82deg);
-  transform: translate3d(0, 0, 0) rotateY(-82deg);
+  -webkit-transform: translate3d(0, 0, 0) rotateY(-86deg);
+  transform: translate3d(0, 0, 0) rotateY(-86deg);
   pointer-events: none;
 }
 
 @media (max-width: 767px) {
   .gu-service-book[data-open='true'] .gu-service-cover {
-    opacity: 0.15;
+    -webkit-transition: transform 1.15s cubic-bezier(0.24, 0.72, 0.28, 1), opacity 0.55s ease 0.45s;
+    transition: transform 1.15s cubic-bezier(0.24, 0.72, 0.28, 1), opacity 0.55s ease 0.45s;
+    opacity: 0.14;
   }
 }
 
