@@ -261,7 +261,7 @@ function VelocityText({
     <div
       className={parallaxClassName}
       style={{
-        ...(draggable ? { cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pan-y' } : {}),
+        ...(draggable ? { cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'pan-x' } : {}),
         ...parallaxStyle,
       }}
       onPointerDown={draggable ? handlePointerDown : undefined}

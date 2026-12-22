@@ -541,6 +541,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
           separatorClassName="text-[#146EF5]"
           gap={26}
           numCopies={4}
+          fontSize="clamp(1.25rem, 5.5vw, 2rem)"
           className="text-white tracking-tight uppercase"
         />
       </section>

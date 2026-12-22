@@ -166,6 +166,19 @@ const TextLoop: React.FC<TextLoopProps> = ({
   const crossTailRef = useRef<SVGTextPathElement>(null);
   const progressRef = useRef(0);
   const [metrics, setMetrics] = useState({ length: 0, reps: 1, crossLength: 0, crossReps: 1 });
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 639px)');
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener?.('change', update);
+    return () => media.removeEventListener?.('change', update);
+  }, []);
+
+  const effectiveFontSize = isMobile ? Math.round(fontSize * 1.35) : fontSize;
 
   const rawId = useId();
   const pathId = `text-loop-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -201,8 +214,8 @@ const TextLoop: React.FC<TextLoopProps> = ({
   }, [text, separator, uppercase]);
 
   const textStyle = useMemo(
-    () => ({ fontSize: `${fontSize}px`, fontWeight, letterSpacing: `${letterSpacing}px`, fontFamily: 'Outfit, sans-serif' }),
-    [fontSize, fontWeight, letterSpacing]
+    () => ({ fontSize: `${effectiveFontSize}px`, fontWeight, letterSpacing: `${letterSpacing}px`, fontFamily: 'Outfit, sans-serif' }),
+    [effectiveFontSize, fontWeight, letterSpacing]
   );
 
   useIsomorphicLayoutEffect(() => {
@@ -243,7 +256,7 @@ const TextLoop: React.FC<TextLoopProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [d, crossD, unit, fontSize, fontWeight, letterSpacing]);
+  }, [d, crossD, unit, effectiveFontSize, fontWeight, letterSpacing]);
 
   useIsomorphicLayoutEffect(() => {
     const { length, crossLength } = metrics;

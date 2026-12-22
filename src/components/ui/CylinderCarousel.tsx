@@ -101,7 +101,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
   const radius = useMemo(() => {
     if (count <= 2) return 220;
     return Math.max(
-      210,
+      stageWidth < 640 ? 150 : 210,
       Math.round((responsiveCardWidth + gapPx) / (2 * Math.tan(Math.PI / count)))
     );
   }, [count, responsiveCardWidth, gapPx]);

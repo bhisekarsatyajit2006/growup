@@ -290,12 +290,17 @@
 }
 .text-loop--draggable {
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: pan-x;
 }
 .text-loop-svg {
   display: block;
   width: 100%;
   height: auto;
+}
+@media (max-width: 639px) {
+  .text-loop-svg {
+    height: 150px;
+  }
 }
 .text-loop-text {
   user-select: none;
@@ -807,7 +812,7 @@
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: pan-y;
+  touch-action: pan-x;
   cursor: grab;
 }
 

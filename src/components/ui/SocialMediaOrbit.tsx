@@ -1,11 +1,24 @@
+import { useEffect, useState } from 'react';
 import { OrbitingCircles } from './OrbitingCircles';
 import logo2Img from '@/src/assets/images/logo2.png.jpeg';
 
 export function SocialMediaOrbit() {
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 639px)');
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener?.('change', update);
+    return () => media.removeEventListener?.('change', update);
+  }, []);
+
   return (
-    <div className="relative flex h-[340px] sm:h-[380px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#050E1F] border border-white/10">
+    <div className="relative flex h-[300px] sm:h-[380px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#050E1F] border border-white/10">
       {/* Center Grow-Up GU Emblem */}
-      <div className="z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-white p-2 shadow-xl border border-white/20 overflow-hidden">
+      <div className="z-10 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-white p-2 shadow-xl border border-white/20 overflow-hidden">
         <img
           src={logo2Img}
           alt="Grow-Up Digital Emblem"
@@ -15,14 +28,14 @@ export function SocialMediaOrbit() {
       </div>
 
       {/* Inner Ring: Instagram, LinkedIn, YouTube */}
-      <OrbitingCircles iconSize={42} radius={86} speed={1.1}>
+      <OrbitingCircles iconSize={isMobile ? 36 : 42} radius={isMobile ? 72 : 86} speed={1.1}>
         <SocialIcons.instagram />
         <SocialIcons.linkedin />
         <SocialIcons.youtube />
       </OrbitingCircles>
 
       {/* Outer Ring: Facebook, WhatsApp, X */}
-      <OrbitingCircles iconSize={46} radius={144} reverse speed={0.85}>
+      <OrbitingCircles iconSize={isMobile ? 38 : 46} radius={isMobile ? 118 : 144} reverse speed={0.85}>
         <SocialIcons.facebook />
         <SocialIcons.whatsapp />
         <SocialIcons.x />
