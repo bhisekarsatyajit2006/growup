@@ -7,10 +7,12 @@ const asyncHandler = require('../utils/asyncHandler');
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 15 * 60 * 1000;
 
+const isHttpsDeployment = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+
 const getCookieOptions = () => ({
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'strict',
+  secure: isHttpsDeployment,
+  sameSite: 'lax',
   path: '/',
 });
 

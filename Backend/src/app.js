@@ -38,22 +38,41 @@ app.use(
   })
 );
 
-const allowedOrigins = (process.env.CORS_ORIGIN || '')
+const envOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
 
-app.use(
-  cors({
+const vercelHosts = [
+  process.env.VERCEL_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+]
+  .filter(Boolean)
+  .map((host) => `https://${host.replace(/^https?:\/\//, '').trim()}`);
+
+const allowedOrigins = Array.from(new Set([...envOrigins, ...vercelHosts]));
+
+app.use((req, res, next) => {
+  const requestHost = req.headers['x-forwarded-host'] || req.headers.host;
+  const proto = (req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http')).toString().split(',')[0].trim();
+  const sameHostOrigin = requestHost ? `${proto}://${requestHost}` : '';
+
+  return cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+      if (
+        !origin ||
+        allowedOrigins.length === 0 ||
+        allowedOrigins.includes(origin) ||
+        (sameHostOrigin && origin === sameHostOrigin)
+      ) {
         return callback(null, true);
       }
       return callback(new Error('Not allowed by CORS'));
     },
     credentials: true,
-  })
-);
+  })(req, res, next);
+});
 
 const apiLimiter = rateLimit({
   windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
