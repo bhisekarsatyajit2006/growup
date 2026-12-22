@@ -45,11 +45,21 @@ interface HomePageProps {
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddReview }) => {
   const [selectedPortfolioCard, setSelectedPortfolioCard] = useState<CylinderCarouselImage | null>(null);
+  const [isClosingPortfolioCard, setIsClosingPortfolioCard] = useState(false);
+
+  const closePortfolioCard = () => {
+    if (isClosingPortfolioCard) return;
+    setIsClosingPortfolioCard(true);
+    window.setTimeout(() => {
+      setSelectedPortfolioCard(null);
+      setIsClosingPortfolioCard(false);
+    }, 220);
+  };
 
   useEffect(() => {
     if (!selectedPortfolioCard) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedPortfolioCard(null);
+      if (e.key === 'Escape') closePortfolioCard();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -620,8 +630,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
 
         {selectedPortfolioCard && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#020817]/80 backdrop-blur-md p-4"
-            onClick={() => setSelectedPortfolioCard(null)}
+            className={`portfolio-modal fixed inset-0 z-50 flex items-center justify-center bg-[#020817]/80 backdrop-blur-md p-4 ${isClosingPortfolioCard ? 'portfolio-modal--closing' : ''}`}
+            onClick={closePortfolioCard}
             role="dialog"
             aria-modal="true"
             aria-label={selectedPortfolioCard.title || selectedPortfolioCard.alt}
@@ -632,7 +642,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
             >
               <button
                 type="button"
-                onClick={() => setSelectedPortfolioCard(null)}
+                onClick={closePortfolioCard}
                 aria-label="Close project preview"
                 className="absolute top-4 right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#050E1F]/75 text-white hover:bg-[#146EF5] transition-colors cursor-pointer"
               >
@@ -691,7 +701,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
                   )}
                   <button
                     type="button"
-                    onClick={() => setSelectedPortfolioCard(null)}
+                    onClick={closePortfolioCard}
                     className="inline-flex items-center rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
                   >
                     Close

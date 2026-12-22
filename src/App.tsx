@@ -52,7 +52,7 @@ export default function App() {
     if (reduced) return undefined;
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: window.matchMedia('(max-width: 639px)').matches ? 0.11 : 0.085,
       smoothWheel: true,
       wheelMultiplier: 0.95,
       touchMultiplier: 1.4,
@@ -110,11 +110,14 @@ export default function App() {
       window.history.pushState({}, '', resolved);
     }
     setPath(resolved);
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 0.9 });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    window.requestAnimationFrame(() => {
+      if (lenisRef.current) {
+        lenisRef.current.resize();
+        lenisRef.current.scrollTo(0, { duration: window.matchMedia('(max-width: 639px)').matches ? 0.75 : 0.9 });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
   }, []);
 
   const refreshTestimonials = useCallback(() => {
