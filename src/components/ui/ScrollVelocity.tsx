@@ -35,17 +35,26 @@ function useElementWidth(ref: React.RefObject<HTMLSpanElement | null>) {
 
   useLayoutEffect(() => {
     const element = ref.current;
-    if (!element) return;
+    if (!element) return undefined;
+
+    const updateWidth = () => {
+      const measured = element.getBoundingClientRect?.().width || element.offsetWidth;
+      if (measured > 0) setWidth(measured);
+    };
+
+    updateWidth();
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(updateWidth).catch(() => {});
+    }
 
     if (typeof ResizeObserver === 'undefined') {
-      const updateWidth = () => setWidth(element.offsetWidth);
-      updateWidth();
       window.addEventListener('resize', updateWidth);
       return () => window.removeEventListener('resize', updateWidth);
     }
 
     const observer = new ResizeObserver(([entry]) => {
-      setWidth(entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width);
+      const next = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+      if (next > 0) setWidth(next);
     });
     observer.observe(element);
     return () => observer.disconnect();
@@ -138,14 +147,15 @@ function VelocityText({
   const drag = useRef({ active: false, pointerId: -1, lastX: 0, lastTime: 0, velocity: 0, travel: 0 });
 
   useAnimationFrame((_, delta) => {
-    if (reduceMotion || !inViewRef.current) return;
+    if (!inViewRef.current) return;
 
     const grab = drag.current;
     const seconds = Math.min(delta, 64) / 1000;
     const targetPace = grab.active || (pauseOnHover && hoveredRef.current) ? 0 : 1;
     pace.current += (targetPace - pace.current) * (1 - Math.exp(-delta / 150));
 
-    let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
+    const speedFactor = reduceMotion ? 0.6 : 1;
+    let moveBy = directionFactor.current * baseVelocity * speedFactor * (delta / 1000);
 
     if (velocityFactor.get() < 0) {
       directionFactor.current = -1;
@@ -341,9 +351,12 @@ export const ScrollVelocity: React.FC<ScrollVelocityProps> = ({
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inViewRef.current = Boolean(entry?.isIntersecting);
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        const nearViewport = rect.bottom >= -240 && rect.top <= vh + 240;
+        inViewRef.current = Boolean(entry?.isIntersecting) || nearViewport;
       },
-      { threshold: 0.01, rootMargin: '120px 0px' }
+      { threshold: 0, rootMargin: '240px 0px' }
     );
     observer.observe(el);
     return () => observer.disconnect();

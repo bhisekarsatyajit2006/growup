@@ -55,8 +55,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
     const mq = window.matchMedia('(max-width: 767px)');
     const update = () => setIsMobileViewport(mq.matches);
     update();
-    mq.addEventListener?.('change', update);
-    return () => mq.removeEventListener?.('change', update);
+    if (mq.addEventListener) {
+      mq.addEventListener('change', update);
+      return () => mq.removeEventListener('change', update);
+    }
+    mq.addListener?.(update);
+    return () => mq.removeListener?.(update);
   }, []);
 
   const closePortfolioCard = () => {

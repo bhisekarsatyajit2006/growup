@@ -11,8 +11,12 @@ export function SocialMediaOrbit() {
     const media = window.matchMedia('(max-width: 639px)');
     const update = () => setIsMobile(media.matches);
     update();
-    media.addEventListener?.('change', update);
-    return () => media.removeEventListener?.('change', update);
+    if (media.addEventListener) {
+      media.addEventListener('change', update);
+      return () => media.removeEventListener('change', update);
+    }
+    media.addListener?.(update);
+    return () => media.removeListener?.(update);
   }, []);
 
   return (

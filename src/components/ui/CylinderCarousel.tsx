@@ -237,7 +237,16 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
                 }}
                 aria-label={item.title || item.alt}
               >
-                {shouldMountVideo ? (
+                <img
+                  src={item.src}
+                  alt={item.alt}
+                  draggable={false}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                {shouldMountVideo && (
                   <video
                     src={item.videoSrc}
                     poster={item.src}
@@ -246,17 +255,15 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
                     loop
                     playsInline
                     preload="metadata"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none"
-                  />
-                ) : (
-                  <img
-                    src={item.src}
-                    alt={item.alt}
-                    draggable={false}
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    onLoadedMetadata={(e) => {
+                      e.currentTarget.muted = true;
+                      e.currentTarget.defaultMuted = true;
+                      e.currentTarget.play().catch(() => {});
+                    }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none"
                   />
                 )}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050E1F]/90 via-[#050E1F]/15 to-transparent" />

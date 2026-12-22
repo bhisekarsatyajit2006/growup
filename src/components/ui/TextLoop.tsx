@@ -182,8 +182,12 @@ const TextLoop: React.FC<TextLoopProps> = ({
     const media = window.matchMedia('(max-width: 639px)');
     const update = () => setIsMobile(media.matches);
     update();
-    media.addEventListener?.('change', update);
-    return () => media.removeEventListener?.('change', update);
+    if (media.addEventListener) {
+      media.addEventListener('change', update);
+      return () => media.removeEventListener('change', update);
+    }
+    media.addListener?.(update);
+    return () => media.removeListener?.(update);
   }, []);
 
   const effectiveFontSize = isMobile ? Math.round(fontSize * 1.38) : fontSize;
@@ -213,6 +217,11 @@ const TextLoop: React.FC<TextLoopProps> = ({
     );
   }, [cross, path, shape, curviness, effectiveRibbonWidth]);
   const fade = useMemo(() => buildFade(edgeFade), [edgeFade]);
+  const cssFadeMask = useMemo(() => {
+    if (fade.length === 0) return undefined;
+    const w = Math.min(1, Math.max(0, edgeFade)) * 22;
+    return `linear-gradient(to right, rgba(0, 0, 0, 0) 0%, #000000 ${w.toFixed(1)}%, #000000 ${(100 - w).toFixed(1)}%, rgba(0, 0, 0, 0) 100%)`;
+  }, [fade.length, edgeFade]);
 
   const fill = color || (ribbon ? '#ffffff' : 'currentColor');
   const half = cross ? crossAngle / 2 : 0;
@@ -260,12 +269,13 @@ const TextLoop: React.FC<TextLoopProps> = ({
         return;
       }
       if (!length) return;
-      const repsFor = (total: number) => (unitWidth > 0 ? Math.max(1, Math.ceil(total / unitWidth)) : 1);
+      const safeUnitWidth = unitWidth > 0 ? unitWidth : Math.max(120, unit.length * effectiveFontSize * 0.58);
+      const repsFor = (total: number) => Math.max(2, Math.ceil((total + safeUnitWidth) / safeUnitWidth));
       const reps = repsFor(length);
-      const crossReps = repsFor(crossLength);
-      const period = unitWidth > 0 ? reps * unitWidth : length;
-      const crossPeriod = unitWidth > 0 ? crossReps * unitWidth : crossLength;
-      const next = { length, unitWidth, reps, period, crossLength, crossReps, crossPeriod };
+      const crossReps = repsFor(crossLength || length);
+      const period = reps * safeUnitWidth;
+      const crossPeriod = crossReps * safeUnitWidth;
+      const next = { length, unitWidth: safeUnitWidth, reps, period, crossLength, crossReps, crossPeriod };
       setMetrics((prev) =>
         prev.length === next.length &&
         prev.unitWidth === next.unitWidth &&
@@ -279,11 +289,17 @@ const TextLoop: React.FC<TextLoopProps> = ({
     };
 
     measure();
+    const ro =
+      typeof ResizeObserver !== 'undefined' && rootRef.current
+        ? new ResizeObserver(() => measure())
+        : null;
+    if (ro && rootRef.current) ro.observe(rootRef.current);
     if (typeof document !== 'undefined' && document.fonts?.ready) {
       document.fonts.ready.then(measure).catch(() => {});
     }
     return () => {
       cancelled = true;
+      ro?.disconnect();
     };
   }, [d, crossD, unit, effectiveFontSize, fontWeight, effectiveLetterSpacing, isMobile]);
 
@@ -303,24 +319,24 @@ const TextLoop: React.FC<TextLoopProps> = ({
     const apply = () => {
       const offset = wrap(travel, period);
       progressRef.current = offset / period;
-      head.setAttribute('startOffset', String(offset));
-      tail.setAttribute('startOffset', String(offset - period));
+      head.setAttribute('startOffset', offset.toFixed(2));
+      tail.setAttribute('startOffset', (offset - period).toFixed(2));
       if (crossPaths) {
         const crossOffset = wrap(-travel, crossPeriod);
-        crossPaths[0].setAttribute('startOffset', String(crossOffset));
-        crossPaths[1].setAttribute('startOffset', String(crossOffset - crossPeriod));
+        crossPaths[0].setAttribute('startOffset', crossOffset.toFixed(2));
+        crossPaths[1].setAttribute('startOffset', (crossOffset - crossPeriod).toFixed(2));
       }
     };
     apply();
 
     const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
     const sign = direction === 'reverse' ? -1 : 1;
-    const base = reduced ? 0 : Math.max(0, speed) * sign;
+    const base = Math.max(0, speed) * (reduced ? 0.65 : 1) * sign;
     const hover = { scale: 1 };
     const angle = (mainAngle * Math.PI) / 180;
     const circular = !custom && shape === 'circle';
     const radius = circleRadius(curviness, effectiveRibbonWidth);
-    const boosting = scrollBoost > 0 && !reduced;
+    const boosting = scrollBoost > 0;
 
     let fling = 0;
     let boost = 0;
@@ -336,31 +352,45 @@ const TextLoop: React.FC<TextLoopProps> = ({
     let velocity = 0;
     let center = { x: 0, y: 0 };
     let running = false;
+    let rafId = 0;
+    let lastFrameTime = performance.now();
 
-    const tick = (_: number, deltaMs: number) => {
-      if (dragging) return;
-      const dt = Math.min(0.05, deltaMs / 1000);
-      fling *= Math.exp(-dt / 0.55);
-      if (boosting) {
-        if (performance.now() - scrollAt > 90) scrollVelocity *= Math.exp(-dt / 0.12);
-        const target = clamp(scrollVelocity * scrollBoost * 0.35 * sign, -MAX_BOOST, MAX_BOOST);
-        boost += (target - boost) * (1 - Math.exp(-dt / 0.18));
+    const stepFrame = (now: number) => {
+      rafId = 0;
+      if (!running) return;
+      const deltaMs = Math.max(0, now - lastFrameTime);
+      lastFrameTime = now;
+      if (!dragging && !document.hidden) {
+        const dt = Math.min(0.05, deltaMs / 1000);
+        fling *= Math.exp(-dt / 0.55);
+        if (boosting) {
+          if (now - scrollAt > 90) scrollVelocity *= Math.exp(-dt / 0.12);
+          const target = clamp(scrollVelocity * scrollBoost * 0.35 * sign, -MAX_BOOST, MAX_BOOST);
+          boost += (target - boost) * (1 - Math.exp(-dt / 0.18));
+        }
+        const v = base * hover.scale + fling + boost;
+        if (Math.abs(v) >= 0.01) {
+          travel += v * dt;
+          apply();
+        }
       }
-      const v = base * hover.scale + fling + boost;
-      if (Math.abs(v) < 0.01) return;
-      travel += v * dt;
-      apply();
+      if (running) {
+        rafId = requestAnimationFrame(stepFrame);
+      }
     };
 
     const start = () => {
-      if (running || reduced) return;
+      if (running) return;
       running = true;
-      gsap.ticker.add(tick);
+      lastFrameTime = performance.now();
+      rafId = requestAnimationFrame(stepFrame);
     };
     const stop = () => {
-      if (!running) return;
       running = false;
-      gsap.ticker.remove(tick);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
     };
 
     const glide = (hovered: boolean) =>
@@ -454,18 +484,40 @@ const TextLoop: React.FC<TextLoopProps> = ({
     }
     if (boosting) window.addEventListener('scroll', onScroll, { capture: true, passive: true });
 
+    const checkInView = () => {
+      const rect = root.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+      return rect.bottom >= -250 && rect.top <= vh + 250;
+    };
+
     const observer =
       typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) start();
-            else stop();
-          })
+        ? new IntersectionObserver(
+            ([entry]) => {
+              if (entry.isIntersecting || checkInView()) start();
+              else stop();
+            },
+            { threshold: 0, rootMargin: '250px 0px' }
+          )
         : null;
-    if (observer) observer.observe(root);
-    else start();
+    if (observer) {
+      observer.observe(root);
+      if (checkInView()) start();
+    } else {
+      start();
+    }
+
+    const onVisibility = () => {
+      if (!document.hidden && checkInView()) {
+        lastFrameTime = performance.now();
+        start();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       stop();
       gsap.killTweensOf(hover);
       root.style.cursor = '';
@@ -499,7 +551,10 @@ const TextLoop: React.FC<TextLoopProps> = ({
     <div
       ref={rootRef}
       className={`text-loop ${draggable ? 'text-loop--draggable' : ''} ${className}`.trim()}
-      style={style}
+      style={{
+        ...(cssFadeMask ? { WebkitMaskImage: cssFadeMask, maskImage: cssFadeMask } : {}),
+        ...style,
+      }}
     >
       <svg
         ref={svgRef}
@@ -510,18 +565,6 @@ const TextLoop: React.FC<TextLoopProps> = ({
         aria-label={text}
       >
         <defs>
-          {fade.length > 0 && (
-            <linearGradient id={fadeId} x1="0" y1="0" x2="1" y2="0">
-              {fade.map((stop, i) => (
-                <stop key={i} offset={stop.offset} stopColor="#ffffff" stopOpacity={stop.opacity} />
-              ))}
-            </linearGradient>
-          )}
-          {fade.length > 0 && (
-            <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW_W} height={VIEW_H}>
-              <rect width={VIEW_W} height={VIEW_H} fill={`url(#${fadeId})`} />
-            </mask>
-          )}
           {cross && ribbon && (
             <mask id={underId} maskUnits="userSpaceOnUse" x={-VIEW_W} y={-VIEW_H} width={VIEW_W * 3} height={VIEW_H * 3}>
               <g transform={crossTransform}>
@@ -542,7 +585,7 @@ const TextLoop: React.FC<TextLoopProps> = ({
           {unit}
         </text>
 
-        <g mask={fade.length > 0 ? `url(#${maskId})` : undefined}>
+        <g>
           {cross && (
             <g transform={crossTransform}>
               <path

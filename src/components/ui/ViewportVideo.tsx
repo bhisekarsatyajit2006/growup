@@ -18,10 +18,22 @@ export const ViewportVideo: React.FC<ViewportVideoProps> = ({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [shouldLoad, setShouldLoad] = useState(eager);
 
+  const tryPlay = (video: HTMLVideoElement | null) => {
+    if (!video || document.hidden) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.play().catch(() => {});
+  };
+
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || typeof IntersectionObserver === 'undefined') {
+    if (!video) return undefined;
+    video.muted = true;
+    video.defaultMuted = true;
+
+    if (typeof IntersectionObserver === 'undefined') {
       setShouldLoad(true);
+      tryPlay(video);
       return undefined;
     }
 
@@ -30,9 +42,7 @@ export const ViewportVideo: React.FC<ViewportVideoProps> = ({
         const visible = Boolean(entry?.isIntersecting);
         if (visible) {
           setShouldLoad(true);
-          if (!document.hidden) {
-            video.play().catch(() => {});
-          }
+          tryPlay(video);
         } else {
           video.pause();
         }
@@ -49,7 +59,7 @@ export const ViewportVideo: React.FC<ViewportVideoProps> = ({
         const rect = video.getBoundingClientRect();
         const vh = window.innerHeight || 900;
         if (rect.bottom >= -150 && rect.top <= vh + 150) {
-          video.play().catch(() => {});
+          tryPlay(video);
         }
       }
     };
@@ -70,7 +80,9 @@ export const ViewportVideo: React.FC<ViewportVideoProps> = ({
       muted
       loop
       playsInline
-      preload={eager ? 'auto' : 'none'}
+      preload={eager ? 'auto' : 'metadata'}
+      onLoadedData={() => tryPlay(videoRef.current)}
+      onCanPlay={() => tryPlay(videoRef.current)}
       className={className}
     />
   );

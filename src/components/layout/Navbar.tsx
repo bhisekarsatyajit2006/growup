@@ -23,8 +23,9 @@ export const GrowUpBrandMark: React.FC<{ dark?: boolean }> = ({ dark = false }) 
   <span
     className={cn(
       'inline-flex items-center whitespace-nowrap shrink-0 rounded-xl transition-colors',
-      dark ? '' : 'bg-white/95 px-2.5 py-1.5 shadow-sm'
+      dark ? '' : 'bg-white px-2.5 py-1.5 shadow-sm'
     )}
+    style={dark ? undefined : { backgroundColor: '#ffffff' }}
   >
     <img
       src={logoNavImg}

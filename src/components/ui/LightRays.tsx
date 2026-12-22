@@ -60,7 +60,11 @@ void main() {
 }`;
 
 const FRAGMENT_SHADER = `#version 300 es
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 uResolution;
 uniform float uTime;
 uniform vec2 uSource;
@@ -526,13 +530,10 @@ const LightRays: React.FC<LightRaysProps> = ({
       lastTime = now;
       const p = propsRef.current;
 
-      if (!prefersReducedMotion) {
-        simTime += dt * p.raysSpeed;
-        if (introProgress < 1) {
-          introProgress = Math.min(1, introProgress + dt * 0.9);
-        }
-      } else {
-        introProgress = 1;
+      const motionScale = prefersReducedMotion ? 0.65 : 1;
+      simTime += dt * p.raysSpeed * motionScale;
+      if (introProgress < 1) {
+        introProgress = Math.min(1, introProgress + dt * 0.9);
       }
 
       const ease = 1 - Math.exp(-dt * 8);
@@ -633,11 +634,7 @@ const LightRays: React.FC<LightRaysProps> = ({
         return;
       }
       drawFrame(now);
-      if (!prefersReducedMotion) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        rafId = 0;
-      }
+      rafId = requestAnimationFrame(tick);
     };
 
     const wake = () => {
@@ -645,10 +642,6 @@ const LightRays: React.FC<LightRaysProps> = ({
         visible = checkRectVisibility();
       }
       if (!visible) return;
-      if (prefersReducedMotion) {
-        drawFrame(performance.now());
-        return;
-      }
       if (!rafId) {
         lastTime = performance.now();
         rafId = requestAnimationFrame(tick);
@@ -656,6 +649,7 @@ const LightRays: React.FC<LightRaysProps> = ({
     };
 
     let cachedRect: DOMRect | null = null;
+    let lastPulseAt = 0;
 
     const handlePointerMove = (e: PointerEvent) => {
       if (!visible || e.pointerType === 'touch') return;
@@ -671,24 +665,36 @@ const LightRays: React.FC<LightRaysProps> = ({
       }
     };
 
-    const handlePointerDown = (e: PointerEvent) => {
+    const pushPulseAt = (clientX: number, clientY: number) => {
       if (!visible || !propsRef.current.clickPulse) return;
+      const now = performance.now();
+      if (now - lastPulseAt < 65) return;
       const rect = cachedRect || (cachedRect = container.getBoundingClientRect());
       if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = (e.clientX - rect.left) / rect.width;
-      const ny = (e.clientY - rect.top) / rect.height;
+      const nx = (clientX - rect.left) / rect.width;
+      const ny = (clientY - rect.top) / rect.height;
       if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return;
 
+      lastPulseAt = now;
       pulses.unshift({
         x: nx,
         y: ny,
-        startedAt: performance.now(),
+        startedAt: now,
         strength: 0.9,
       });
       if (pulses.length > MAX_PULSES) {
         pulses.length = MAX_PULSES;
       }
       wake();
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      pushPulseAt(e.clientX, e.clientY);
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      const t = e.touches?.[0];
+      if (t) pushPulseAt(t.clientX, t.clientY);
     };
 
     const handleScroll = () => {
@@ -727,6 +733,7 @@ const LightRays: React.FC<LightRaysProps> = ({
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
     canvas.addEventListener('webglcontextlost', handleContextLost);
 
@@ -741,6 +748,7 @@ const LightRays: React.FC<LightRaysProps> = ({
       intersectionObserver.disconnect();
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('scroll', handleScroll);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       if (gl) {

@@ -41,6 +41,7 @@ const AdminGate = lazy(() =>
 );
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const ADMIN_PORTAL_PATH = (import.meta.env.VITE_ADMIN_PATH || '/admin').replace(/\/+$/, '') || '/admin';
 
@@ -95,10 +96,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const raf = window.requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-    });
-    return () => window.cancelAnimationFrame(raf);
+    const refresh = () => ScrollTrigger.refresh();
+    const raf = window.requestAnimationFrame(refresh);
+    const timer = window.setTimeout(refresh, 600);
+    document.fonts?.ready.then(refresh).catch(() => {});
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
   }, [path]);
 
   useEffect(() => {

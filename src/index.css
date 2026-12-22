@@ -172,12 +172,12 @@
 @keyframes morph-word-rotate {
   0% {
     opacity: 0;
-    filter: blur(18px);
-    transform: translate(-50%, -50%) scale(0.84);
+    filter: blur(10px);
+    transform: translate(-50%, -50%) scale(0.88);
   }
-  6% {
-    opacity: 0.6;
-    filter: blur(8px);
+  8% {
+    opacity: 0.65;
+    filter: blur(4px);
   }
   16%, 34% {
     opacity: 1;
@@ -185,13 +185,13 @@
     transform: translate(-50%, -50%) scale(1);
   }
   44% {
-    opacity: 0.55;
-    filter: blur(8px);
+    opacity: 0.6;
+    filter: blur(4px);
   }
-  50%, 100% {
+  52%, 100% {
     opacity: 0;
-    filter: blur(18px);
-    transform: translate(-50%, -50%) scale(1.16);
+    filter: blur(10px);
+    transform: translate(-50%, -50%) scale(1.1);
   }
 }
 
@@ -807,7 +807,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  -webkit-perspective: 1400px;
   perspective: 1400px;
+  -webkit-perspective-origin: 50% 45%;
   perspective-origin: 50% 45%;
   overflow: hidden;
   user-select: none;
@@ -822,6 +824,7 @@
 
 .cylinder-carousel__tilt {
   position: relative;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   display: flex;
   align-items: center;
@@ -831,6 +834,7 @@
 
 .cylinder-carousel__ring {
   position: relative;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   animation: cylinder-spin var(--cylinder-duration, 32s) linear infinite;
   will-change: transform;
@@ -946,13 +950,10 @@ html.lenis body {
   pointer-events: none;
 }
 
+/* Continuous brand showcases stay smoothly animated across mobile Battery Saver modes;
+   reduce only high-amplitude 3D tilt/flip transitions when reduced motion is requested */
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
-  .animate-orbit,
-  .animate-orbit-reverse,
-  .flip-char,
-  .animate-hero-pan,
-  .cylinder-carousel__ring {
+  .animate-hero-pan {
     animation: none !important;
   }
   .gu-service-book:hover .gu-service-cover,
