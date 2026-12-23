@@ -6,6 +6,7 @@ import img1Asset from '@/src/assets/images/img1.png';
 import img2Asset from '@/src/assets/images/img2.png';
 import img3Asset from '@/src/assets/images/img3.png';
 import img4Asset from '@/src/assets/images/img4.png';
+import oipIndustryImage from '@/src/assets/images/OIP.jpg';
 import vid1Asset from '@/src/assets/images/vid1.mp4';
 import vid2Asset from '@/src/assets/images/vid2.mp4';
 import vid3Asset from '@/src/assets/images/vid3.mp4';
@@ -329,7 +330,7 @@ export const INDUSTRIES: IndustryItem[] = [
     sector: 'Medical & Wellness',
     summary: 'Trust-building doctor reels, local search visibility, and seamless WhatsApp appointment booking.',
     outcome: '+140% Monthly Patient Consultations',
-    image: '/src/assets/images/work_reels_production_1797433601803.jpg',
+    image: oipIndustryImage,
     highlights: ['Educational Doctor Video Series', 'Local Map Pack Dominance', 'Instant WhatsApp Booking'],
   },
   {
