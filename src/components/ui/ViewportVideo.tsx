@@ -69,7 +69,14 @@ export const ViewportVideo: React.FC<ViewportVideoProps> = ({
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [rootMargin]);
+  }, [rootMargin, src]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !shouldLoad) return;
+    video.load();
+    tryPlay(video);
+  }, [src, shouldLoad]);
 
   return (
     <video

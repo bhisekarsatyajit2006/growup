@@ -355,16 +355,17 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
             <div className="relative z-10 lg:col-span-7 w-full lg:mt-8">
               <div
                 ref={videoSurfaceRef}
-                className="relative w-full overflow-hidden rounded-[22px] border border-white/15 bg-[#080d1d] p-1.5 sm:p-2 shadow-[0_28px_80px_rgba(2,8,22,0.85)]"
+                className="relative w-full max-w-[340px] sm:max-w-[380px] md:max-w-none mx-auto overflow-hidden rounded-[22px] border border-white/15 bg-[#080d1d] p-1.5 sm:p-2 shadow-[0_28px_80px_rgba(2,8,22,0.85)]"
               >
-                <div className="relative overflow-hidden rounded-[16px] bg-[#071329] aspect-[4/5] sm:aspect-[16/9]">
+                <div className="relative overflow-hidden rounded-[16px] bg-[#071329] aspect-[9/16] md:aspect-[16/9]">
                   {HERO_VIDEO_URL ? (
                     <ViewportVideo
+                      key={isMobileViewport ? 'mobile-hero-video' : 'desktop-hero-video'}
                       src={isMobileViewport ? MOBILE_HERO_VIDEO_URL : HERO_VIDEO_URL}
                       poster={HERO_POSTER_IMAGE}
                       eager
                       rootMargin="0px"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain md:object-cover"
                     />
                   ) : (
                     <img
