@@ -45,7 +45,7 @@ export const CaseStudyDetailPage: React.FC<CaseStudyDetailPageProps> = ({ slug, 
 
       <section className="py-16 sm:py-24 bg-white">
         <div className="mx-auto max-w-[1000px] px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="overflow-hidden rounded-3xl border border-slate-200 aspect-[16/9] bg-[#050E1F]">
+          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-[#050E1F] flex items-center justify-center p-2 sm:p-4">
             {project.video ? (
               <video
                 src={project.video}
@@ -55,14 +55,14 @@ export const CaseStudyDetailPage: React.FC<CaseStudyDetailPageProps> = ({ slug, 
                 loop
                 playsInline
                 controls
-                className="w-full h-full object-cover"
+                className="w-full max-h-[76vh] object-contain rounded-2xl"
               />
             ) : (
               <img
                 src={project.image}
                 alt={project.title}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+                className="w-full max-h-[72vh] object-contain rounded-2xl"
               />
             )}
           </div>

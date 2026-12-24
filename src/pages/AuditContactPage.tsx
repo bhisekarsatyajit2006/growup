@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Mail, Phone, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import {
   AGENCY_EMAIL,
   AGENCY_LOCATION,
@@ -51,7 +51,9 @@ export const AuditContactPage: React.FC<AuditContactPageProps> = ({ mode }) => {
 
               <div className="space-y-4 pt-2">
                 <div className="flex items-start gap-3.5 rounded-2xl bg-[#F4F7FC] border border-slate-200 p-4">
-                  <MapPin className="w-5 h-5 text-[#146EF5] shrink-0 mt-0.5" />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-slate-200/80 shrink-0 shadow-xs">
+                    <SocialIcons.location />
+                  </span>
                   <div>
                     <p className="text-xs font-semibold text-slate-400 uppercase">Studio Location</p>
                     <p className="text-sm font-semibold text-[#050E1F] mt-0.5">{AGENCY_LOCATION}</p>
@@ -62,34 +64,44 @@ export const AuditContactPage: React.FC<AuditContactPageProps> = ({ mode }) => {
                   href={`https://wa.me/${WHATSAPP_NUMBER}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-start gap-3.5 rounded-2xl bg-[#F4F7FC] border border-slate-200 p-4 hover:border-[#146EF5] transition-colors"
+                  className="flex items-center justify-between gap-3.5 rounded-2xl bg-[#F4F7FC] border border-slate-200 p-4 hover:border-[#25D366] transition-colors"
                 >
-                  <Phone className="w-5 h-5 text-[#146EF5] shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-xs font-semibold text-slate-400 uppercase">WhatsApp & Call</p>
-                    <p className="text-sm font-semibold text-[#050E1F] mt-0.5 tabular-nums">{WHATSAPP_DISPLAY}</p>
+                  <div className="flex items-start gap-3.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-slate-200/80 shrink-0 shadow-xs">
+                      <SocialIcons.whatsapp />
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-slate-400 uppercase">WhatsApp & Call</p>
+                      <p className="text-sm font-semibold text-[#050E1F] mt-0.5 tabular-nums">{WHATSAPP_DISPLAY}</p>
+                    </div>
                   </div>
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
                 </a>
 
                 <a
                   href={`mailto:${AGENCY_EMAIL}`}
-                  className="flex items-start gap-3.5 rounded-2xl bg-[#F4F7FC] border border-slate-200 p-4 hover:border-[#146EF5] transition-colors"
+                  className="flex items-center justify-between gap-3.5 rounded-2xl bg-[#F4F7FC] border border-slate-200 p-4 hover:border-[#146EF5] transition-colors"
                 >
-                  <Mail className="w-5 h-5 text-[#146EF5] shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-xs font-semibold text-slate-400 uppercase">Email</p>
-                    <p className="text-sm font-semibold text-[#050E1F] mt-0.5">{AGENCY_EMAIL}</p>
+                  <div className="flex items-start gap-3.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-slate-200/80 shrink-0 shadow-xs">
+                      <SocialIcons.gmail />
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-slate-400 uppercase">Email</p>
+                      <p className="text-sm font-semibold text-[#050E1F] mt-0.5">{AGENCY_EMAIL}</p>
+                    </div>
                   </div>
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
                 </a>
 
                 <a
                   href={INSTAGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3.5 rounded-2xl bg-[#F4F7FC] border border-slate-200 p-4 hover:border-[#146EF5] transition-colors"
+                  className="flex items-center justify-between gap-3.5 rounded-2xl bg-[#F4F7FC] border border-slate-200 p-4 hover:border-[#D6249F] transition-colors"
                 >
                   <div className="flex items-start gap-3.5">
-                    <span className="shrink-0 mt-0.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-slate-200/80 shrink-0 shadow-xs">
                       <SocialIcons.instagram />
                     </span>
                     <div>

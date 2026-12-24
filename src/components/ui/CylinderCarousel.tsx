@@ -142,7 +142,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
     );
   }, [count, responsiveCardWidth, gapPx]);
 
-  const stageHeight = Math.max(380, responsiveCardHeight + (stageWidth < 640 ? 110 : 145));
+  const stageHeight = Math.max(440, Math.round(responsiveCardHeight * 1.28) + (stageWidth < 640 ? 115 : 155));
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -206,7 +206,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
       <div
         className={`cylinder-carousel__tilt ${containerClassName}`.trim()}
         style={{
-          transform: `rotateX(${tiltDeg}deg) rotateY(${dragAngle}deg)`,
+          transform: `translate3d(0, -14px, 0) rotateX(${tiltDeg}deg) rotateY(${dragAngle}deg)`,
         }}
       >
         <div
@@ -266,16 +266,16 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none"
                   />
                 )}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050E1F]/90 via-[#050E1F]/15 to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050E1F]/95 via-[#050E1F]/25 to-transparent" />
                 {(item.title || item.metric) && (
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 sm:p-4 text-left">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 sm:p-4 pb-4 sm:pb-5 text-left">
                     {item.metric && (
                       <p className="font-mono text-[10px] sm:text-[11px] font-medium text-[#5EA2FF] truncate">
                         {item.metric}
                       </p>
                     )}
                     {item.title && (
-                      <p className="font-display text-sm sm:text-base font-bold text-white leading-snug line-clamp-1 mt-0.5">
+                      <p className="font-display text-sm sm:text-base font-bold text-white leading-snug line-clamp-2 mt-0.5">
                         {item.title}
                       </p>
                     )}

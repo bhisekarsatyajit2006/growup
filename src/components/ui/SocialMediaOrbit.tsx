@@ -22,7 +22,7 @@ export function SocialMediaOrbit() {
   return (
     <div className="relative flex h-[300px] sm:h-[380px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#050E1F] border border-white/10">
       {/* Center Grow-Up GU Emblem */}
-      <div className="z-10 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-white p-2 shadow-xl border border-white/20 overflow-hidden">
+      <div className="z-10 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-white p-2.5 sm:p-3 shadow-xl border border-white/20 overflow-hidden">
         <img
           src={logo2Img}
           alt="Grow-Up Digital Emblem"
@@ -87,6 +87,23 @@ export const SocialIcons = {
   whatsapp: () => (
     <svg viewBox="0 0 24 24" className="w-5 h-5" fill="#25D366" aria-label="WhatsApp">
       <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.07c-.24.68-1.42 1.3-1.96 1.38-.52.08-1.17.11-1.89-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.52.26.62.88 2.14.96 2.3.08.15.13.34.02.54-.1.2-.15.33-.3.5-.15.17-.32.39-.45.52-.15.15-.31.32-.13.62.18.3.8 1.31 1.72 2.13 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.41-.25.69-.15.28.1 1.79.84 2.1 1 .3.15.51.23.58.35.08.13.08.73-.16 1.41z" />
+    </svg>
+  ),
+  gmail: () => (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" aria-label="Email">
+      <path d="M3 7.5V17.5C3 18.6 3.9 19.5 5 19.5H7.2V11.8L12 15.4L16.8 11.8V19.5H19C20.1 19.5 21 18.6 21 17.5V7.5C21 5.9 19.2 5 17.9 6L12 10.4L6.1 6C4.8 5 3 5.9 3 7.5Z" fill="#EA4335" />
+      <path d="M3 7.5V17.5C3 18.6 3.9 19.5 5 19.5H7.2V11.8L3 8.6V7.5Z" fill="#4285F4" />
+      <path d="M21 7.5V17.5C21 18.6 20.1 19.5 19 19.5H16.8V11.8L21 8.6V7.5Z" fill="#34A853" />
+      <path d="M16.8 11.8V19.5H19C20.1 19.5 21 18.6 21 17.5V7.5C21 5.9 19.2 5 17.9 6L16.8 6.8V11.8Z" fill="#FBBC05" />
+    </svg>
+  ),
+  location: () => (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" aria-label="Location">
+      <path
+        d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22C12 22 19 14.25 19 9C19 5.13 15.87 2 12 2Z"
+        fill="#3B89FF"
+      />
+      <circle cx="12" cy="9" r="3" fill="#FFFFFF" />
     </svg>
   ),
 };

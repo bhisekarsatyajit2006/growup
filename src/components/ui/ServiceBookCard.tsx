@@ -28,7 +28,7 @@ export const ServiceBookCard: React.FC<ServiceBookCardProps> = ({ service, onNav
       onClick={toggleTouchOpen}
     >
       {/* Inside page revealed when cover rotates open */}
-      <div className="w-full p-6 sm:p-7 pl-9 sm:pl-10 flex flex-col justify-between bg-white rounded-[14px]">
+      <div className="w-full p-6 sm:p-7 pl-14 sm:pl-16 flex flex-col justify-between bg-white rounded-[14px]">
         <div>
           <div className="flex items-center justify-between text-xs font-mono text-slate-400 mb-3">
             <span className="text-[#146EF5] font-semibold tabular-nums">{service.index}.</span>

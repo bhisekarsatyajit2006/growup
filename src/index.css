@@ -170,30 +170,30 @@
   }
 }
 
-/* MorphText keyframes */
+/* MorphText keyframes (25% slot per word so 4 words never overlap) */
 @keyframes morph-word-rotate {
   0% {
     opacity: 0;
-    filter: blur(10px);
-    transform: translate(-50%, -50%) scale(0.88);
+    filter: blur(5px);
+    transform: scale(0.95);
   }
-  8% {
-    opacity: 0.65;
-    filter: blur(4px);
+  4% {
+    opacity: 0.9;
+    filter: blur(1px);
   }
-  16%, 34% {
+  7%, 19% {
     opacity: 1;
     filter: blur(0px);
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
   }
-  44% {
-    opacity: 0.6;
-    filter: blur(4px);
+  23% {
+    opacity: 0.5;
+    filter: blur(3px);
   }
-  52%, 100% {
+  25%, 100% {
     opacity: 0;
-    filter: blur(10px);
-    transform: translate(-50%, -50%) scale(1.1);
+    filter: blur(5px);
+    transform: scale(1.03);
   }
 }
 
@@ -787,21 +787,21 @@
 
 @media (hover: hover) and (pointer: fine) {
   .gu-service-book:hover .gu-service-cover {
-    -webkit-transform: translate3d(0, 0, 0) rotateY(-80deg);
-    transform: translate3d(0, 0, 0) rotateY(-80deg);
+    -webkit-transform: translate3d(-12px, 0, 0) rotateY(-82deg);
+    transform: translate3d(-12px, 0, 0) rotateY(-82deg);
     pointer-events: none;
   }
 }
 
 .gu-service-book[data-open='true'] .gu-service-cover {
-  -webkit-transform: translate3d(0, 0, 0) rotateY(-80deg);
-  transform: translate3d(0, 0, 0) rotateY(-80deg);
+  -webkit-transform: translate3d(-12px, 0, 0) rotateY(-82deg);
+  transform: translate3d(-12px, 0, 0) rotateY(-82deg);
   pointer-events: none;
 }
 
 .gu-service-book:has(:focus-visible) .gu-service-cover {
-  -webkit-transform: translate3d(0, 0, 0) rotateY(-80deg);
-  transform: translate3d(0, 0, 0) rotateY(-80deg);
+  -webkit-transform: translate3d(-12px, 0, 0) rotateY(-82deg);
+  transform: translate3d(-12px, 0, 0) rotateY(-82deg);
   pointer-events: none;
 }
 
@@ -819,9 +819,10 @@
   justify-content: center;
   -webkit-perspective: 1400px;
   perspective: 1400px;
-  -webkit-perspective-origin: 50% 45%;
-  perspective-origin: 50% 45%;
-  overflow: hidden;
+  -webkit-perspective-origin: 50% 42%;
+  perspective-origin: 50% 42%;
+  overflow-x: hidden;
+  overflow-y: visible;
   user-select: none;
   -webkit-user-select: none;
   touch-action: pan-y;
@@ -968,4 +969,84 @@ html.lenis body {
   .animate-hero-pan {
     animation: none !important;
   }
+}
+
+/* Studio Hero Light Beam Border & Floating Chips */
+@keyframes gu-beam-spin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes gu-float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes gu-float-alt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+.gu-beam-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  padding: 1.5px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.gu-beam-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 175%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 230deg,
+    rgba(59, 137, 255, 0.95) 295deg,
+    rgba(165, 204, 255, 1) 325deg,
+    rgba(255, 146, 112, 0.7) 348deg,
+    transparent 360deg
+  );
+  animation: gu-beam-spin 7.5s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.gu-float-slow {
+  animation: gu-float-slow 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.gu-float-alt {
+  animation: gu-float-alt 6.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes gu-aurora-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.06);
+  }
+}
+
+.gu-aurora-drift {
+  animation: gu-aurora-drift 11s ease-in-out infinite;
+  will-change: transform;
 }

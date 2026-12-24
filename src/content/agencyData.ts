@@ -94,7 +94,7 @@ export const LOGO_IMAGE = '/assets/aistudio/WhatsApp_Image_2026-12-15_at_10.03.3
  */
 export const FOUNDER_INFO = {
   name: 'Rn Naik',
-  title: 'Founder & CEO',
+  title: 'Founder & CEO of Grow-Up Digital',
   role: 'Grow-Up Digital Marketing Agency',
   location: 'Amravati, Maharashtra',
   quote:

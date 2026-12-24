@@ -95,12 +95,12 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({ onNavigate }) => {
                 key={project.slug}
                 className="group rounded-3xl border border-slate-200 overflow-hidden bg-white hover:border-[#146EF5] transition-colors flex flex-col"
               >
-                <div className="aspect-[16/10] bg-[#050E1F] overflow-hidden">
+                <div className="h-[340px] sm:h-[380px] bg-[#050E1F] overflow-hidden flex items-center justify-center">
                   {project.video ? (
                     <ViewportVideo
                       src={project.video}
                       poster={project.image}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                     />
                   ) : (
                     <img
@@ -109,7 +109,7 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({ onNavigate }) => {
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-contain"
                     />
                   )}
                 </div>

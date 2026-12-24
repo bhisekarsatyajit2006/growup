@@ -5,6 +5,7 @@ export interface MorphTextProps {
   interval?: number;
   subtext?: string;
   fontSize?: string;
+  align?: 'center' | 'left' | 'responsive-left';
   className?: string;
   textClassName?: string;
   subtextClassName?: string;
@@ -15,6 +16,7 @@ export function MorphText({
   interval = 2600,
   subtext,
   fontSize = 'clamp(2.25rem, 6vw, 4.75rem)',
+  align = 'center',
   className,
   textClassName,
   subtextClassName,
@@ -22,8 +24,21 @@ export function MorphText({
   const totalDuration = (interval / 1000) * words.length;
   const wordDuration = interval / 1000;
 
+  const rootAlign =
+    align === 'left'
+      ? 'items-start'
+      : align === 'responsive-left'
+        ? 'items-center lg:items-start'
+        : 'items-center';
+  const gridAlign =
+    align === 'left'
+      ? 'justify-items-start'
+      : align === 'responsive-left'
+        ? 'justify-items-center lg:justify-items-start'
+        : 'justify-items-center';
+
   return (
-    <div className={cn('morph-text-root relative flex flex-col items-center', className)}>
+    <div className={cn('morph-text-root relative flex flex-col', rootAlign, className)}>
       <div
         className={cn('morph-text-container relative select-none font-display font-extrabold tracking-tight', textClassName)}
         style={{
@@ -31,17 +46,15 @@ export function MorphText({
         }}
       >
         <div
-          className="morph-word-rotator relative flex items-center justify-center"
-          style={{ height: '1.15em', minWidth: '10ch' }}
+          className={cn('morph-word-rotator inline-grid items-center', gridAlign)}
+          style={{ minHeight: '1.15em' }}
         >
           {words.map((word, i) => (
             <span
               key={`${word}-${i}`}
-              className="morph-word absolute will-change-transform"
+              className="morph-word will-change-transform"
               style={{
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
+                gridArea: '1 / 1',
                 opacity: 0,
                 whiteSpace: 'nowrap',
                 animationName: 'morph-word-rotate',
