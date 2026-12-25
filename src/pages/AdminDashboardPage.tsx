@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  BarChart3,
   FileText,
   Inbox,
   LogOut,
@@ -15,6 +16,7 @@ import {
   Eye,
   Edit3,
   ShieldCheck,
+  Users,
 } from 'lucide-react';
 import { GrowUpBrandMark } from '@/src/components/layout/Navbar';
 import { BlogComposer, BlogComposerPayload } from '@/src/components/admin/BlogComposer';
@@ -39,7 +41,7 @@ interface AdminDashboardPageProps {
   onSettingsChanged?: () => void;
 }
 
-type AdminTab = 'inquiries' | 'reviews' | 'blogs' | 'whatsapp' | 'security';
+type AdminTab = 'inquiries' | 'reviews' | 'blogs' | 'visitors' | 'whatsapp' | 'security';
 
 const LEAD_STATUS_OPTIONS: LeadStatus[] = ['new', 'contacted', 'qualified', 'converted', 'closed'];
 
@@ -420,13 +422,19 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             <p className="mt-2 font-display text-3xl font-bold tabular-nums">{blogs.length}</p>
             <p className="mt-1 text-xs font-mono text-slate-600">{publishedBlogsCount} published</p>
           </div>
-          <div className="rounded-2xl bg-white border border-slate-200 p-5">
-            <p className="text-xs font-semibold text-slate-500 uppercase">Active Clients</p>
-            <p className="mt-2 font-display text-3xl font-bold tabular-nums">
-              {overview?.clients.active ?? 0}
+          <button
+            type="button"
+            onClick={() => setActiveTab('visitors')}
+            className="text-left rounded-2xl bg-white border border-slate-200 hover:border-[#146EF5] p-5 transition-colors cursor-pointer"
+          >
+            <p className="text-xs font-semibold text-slate-500 uppercase">Website Visitors</p>
+            <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#050E1F]">
+              {overview?.visitors?.totalVisitors ?? 0}
             </p>
-            <p className="mt-1 text-xs font-mono text-slate-500">{overview?.clients.total ?? 0} total</p>
-          </div>
+            <p className="mt-1 text-xs font-mono text-[#146EF5]">
+              {overview?.visitors?.todayVisitors ?? 0} today · {overview?.visitors?.totalPageViews ?? 0} views
+            </p>
+          </button>
         </section>
 
         {/* Status Banner */}
@@ -477,6 +485,16 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           >
             <FileText className="w-4 h-4" />
             <span>Blogs ({blogs.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('visitors')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === 'visitors' ? 'bg-[#050E1F] text-white' : 'text-slate-600 hover:text-[#050E1F]'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Visitors ({overview?.visitors?.totalVisitors ?? 0})</span>
           </button>
           <button
             type="button"
@@ -876,7 +894,174 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           </section>
         )}
 
-        {/* TAB 4: WHATSAPP MESSAGE TEMPLATE */}
+        {/* TAB 4: WEBSITE VISITORS */}
+        {activeTab === 'visitors' && (
+          <section className="space-y-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="rounded-2xl bg-white border border-slate-200 p-5">
+                <p className="text-xs font-semibold text-slate-500 uppercase">Total People Visited</p>
+                <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#050E1F]">
+                  {overview?.visitors?.totalVisitors ?? 0}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">Unique visitors (all time)</p>
+              </div>
+              <div className="rounded-2xl bg-white border border-slate-200 p-5">
+                <p className="text-xs font-semibold text-slate-500 uppercase">Today’s Visitors</p>
+                <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#146EF5]">
+                  {overview?.visitors?.todayVisitors ?? 0}
+                </p>
+                <p className="mt-1 text-xs font-mono text-slate-500">
+                  {overview?.visitors?.todayPageViews ?? 0} page views today
+                </p>
+              </div>
+              <div className="rounded-2xl bg-white border border-slate-200 p-5">
+                <p className="text-xs font-semibold text-slate-500 uppercase">Last 7 Days</p>
+                <p className="mt-2 font-display text-3xl font-bold tabular-nums text-emerald-700">
+                  {overview?.visitors?.last7DaysVisitors ?? 0}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">Active unique visitors</p>
+              </div>
+              <div className="rounded-2xl bg-white border border-slate-200 p-5">
+                <p className="text-xs font-semibold text-slate-500 uppercase">Total Page Views</p>
+                <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#050E1F]">
+                  {overview?.visitors?.totalPageViews ?? 0}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">Public website opens</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* 14-Day Traffic Chart */}
+              <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display text-lg font-bold text-[#050E1F] flex items-center gap-2">
+                      <BarChart3 className="w-5 h-5 text-[#146EF5]" />
+                      <span>Last 14 Days Visitors</span>
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Daily unique visitors (blue) vs total page views (soft slate)
+                    </p>
+                  </div>
+                </div>
+
+                {(() => {
+                  const daily = overview?.visitors?.dailyStats || [];
+                  const maxViews = Math.max(1, ...daily.map((d) => Math.max(d.pageViews, d.uniqueVisitors)));
+                  return (
+                    <div className="pt-2">
+                      <div className="h-52 flex items-end gap-1.5 sm:gap-2 border-b border-slate-200 pb-2">
+                        {daily.map((day) => {
+                          const viewH = Math.max(4, Math.round((day.pageViews / maxViews) * 100));
+                          const uniqueH = Math.max(4, Math.round((day.uniqueVisitors / maxViews) * 100));
+                          const shortDate = day.date.slice(5);
+                          return (
+                            <div
+                              key={day.date}
+                              title={`${day.date}: ${day.uniqueVisitors} unique visitors, ${day.pageViews} page views`}
+                              className="flex-1 flex flex-col items-center justify-end h-full group"
+                            >
+                              <div className="w-full flex items-end justify-center gap-0.5 h-full">
+                                <div
+                                  style={{ height: `${day.uniqueVisitors === 0 ? 3 : uniqueH}%` }}
+                                  className="w-2.5 sm:w-3 rounded-t-md bg-[#146EF5] group-hover:bg-[#050E1F] transition-colors"
+                                />
+                                <div
+                                  style={{ height: `${day.pageViews === 0 ? 3 : viewH}%` }}
+                                  className="w-2 sm:w-2.5 rounded-t-md bg-slate-200 group-hover:bg-slate-400 transition-colors"
+                                />
+                              </div>
+                              <span className="mt-2 font-mono text-[9px] sm:text-[10px] text-slate-400 whitespace-nowrap">
+                                {shortDate}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="mt-3 flex items-center gap-5 text-xs text-slate-600">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-sm bg-[#146EF5]" />
+                          <span>Unique Visitors</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-sm bg-slate-300" />
+                          <span>Page Views</span>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Device Split & Top Pages */}
+              <div className="lg:col-span-5 space-y-6">
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+                  <h3 className="font-display text-base font-bold text-[#050E1F]">Device Breakdown</h3>
+                  {(() => {
+                    const devices = overview?.visitors?.devices || { mobile: 0, desktop: 0, tablet: 0 };
+                    const totalDev = Math.max(1, devices.mobile + devices.desktop + devices.tablet);
+                    return (
+                      <div className="space-y-3">
+                        {[
+                          { label: 'Mobile Phones', count: devices.mobile, color: 'bg-[#146EF5]' },
+                          { label: 'Desktop / Laptop', count: devices.desktop, color: 'bg-[#050E1F]' },
+                          { label: 'Tablets', count: devices.tablet, color: 'bg-emerald-500' },
+                        ].map((row) => {
+                          const pct = Math.round((row.count / totalDev) * 100);
+                          return (
+                            <div key={row.label} className="space-y-1">
+                              <div className="flex items-center justify-between text-xs font-medium">
+                                <span className="text-slate-700">{row.label}</span>
+                                <span className="font-mono text-[#050E1F] tabular-nums">
+                                  {row.count} ({devices.mobile + devices.desktop + devices.tablet === 0 ? 0 : pct}%)
+                                </span>
+                              </div>
+                              <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                                <div
+                                  style={{
+                                    width: `${devices.mobile + devices.desktop + devices.tablet === 0 ? 0 : pct}%`,
+                                  }}
+                                  className={`h-full rounded-full ${row.color}`}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+                  <h3 className="font-display text-base font-bold text-[#050E1F]">Most Visited Pages</h3>
+                  {(overview?.visitors?.topPages || []).length === 0 ? (
+                    <p className="text-xs text-slate-500">
+                      Page statistics will appear here as visitors browse the website.
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {(overview?.visitors?.topPages || []).map((pg) => (
+                        <div
+                          key={pg.path}
+                          className="flex items-center justify-between gap-3 rounded-xl bg-[#F8FAFC] border border-slate-200/80 px-3.5 py-2 text-xs"
+                        >
+                          <span className="font-mono text-[#050E1F] truncate">
+                            {pg.path === '/' ? '/ (Home)' : pg.path}
+                          </span>
+                          <span className="font-mono font-bold text-[#146EF5] shrink-0 tabular-nums">
+                            {pg.views} views
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* TAB 5: WHATSAPP MESSAGE TEMPLATE */}
         {activeTab === 'whatsapp' && (
           <section className="max-w-2xl rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -978,7 +1163,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           </section>
         )}
 
-        {/* TAB 5: SECURITY */}
+        {/* TAB 6: SECURITY */}
         {activeTab === 'security' && (
           <section className="max-w-xl rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
             <div>

@@ -202,6 +202,28 @@ export interface BackendSettings {
   heroSubheadline?: string;
 }
 
+export interface VisitorAnalyticsSummary {
+  totalVisitors: number;
+  totalPageViews: number;
+  todayVisitors: number;
+  todayPageViews: number;
+  last7DaysVisitors: number;
+  devices: {
+    mobile: number;
+    desktop: number;
+    tablet: number;
+  };
+  dailyStats: Array<{
+    date: string;
+    uniqueVisitors: number;
+    pageViews: number;
+  }>;
+  topPages: Array<{
+    path: string;
+    views: number;
+  }>;
+}
+
 export interface AnalyticsOverview {
   leads: {
     total: number;
@@ -218,6 +240,7 @@ export interface AnalyticsOverview {
     portfolioCount: number;
     publishedBlogs: number;
   };
+  visitors?: VisitorAnalyticsSummary;
 }
 
 export const backendApi = {
@@ -253,6 +276,20 @@ export const backendApi = {
   getPortfolio: () => apiRequest<{ portfolio: BackendPortfolioItem[] }>('/portfolio'),
 
   getSettings: () => apiRequest<{ settings: BackendSettings }>('/settings'),
+
+  recordSiteVisit: (payload: {
+    visitorId: string;
+    path: string;
+    device: 'mobile' | 'desktop' | 'tablet';
+  }) => {
+    const url = `${API_BASE}/analytics/visit`;
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    }).catch(() => null);
+  },
 
   updateSettings: (payload: Partial<BackendSettings>) =>
     apiRequest<{ settings: BackendSettings }>('/settings', {

@@ -49,6 +49,30 @@ function matchesAdminRoute(currentPath: string): boolean {
   return currentPath === ADMIN_PORTAL_PATH || currentPath.startsWith(`${ADMIN_PORTAL_PATH}/`);
 }
 
+function getOrCreateVisitorId(): string {
+  const storageKey = 'growup_visitor_id';
+  try {
+    const existing = window.localStorage.getItem(storageKey);
+    if (existing && existing.length >= 8) return existing;
+    const generated =
+      typeof window.crypto?.randomUUID === 'function'
+        ? `v_${window.crypto.randomUUID().replace(/-/g, '')}`
+        : `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+    window.localStorage.setItem(storageKey, generated);
+    return generated;
+  } catch {
+    return `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+function detectDeviceType(): 'mobile' | 'desktop' | 'tablet' {
+  if (typeof window === 'undefined') return 'desktop';
+  const width = window.innerWidth || 1024;
+  if (width < 768) return 'mobile';
+  if (width < 1024) return 'tablet';
+  return 'desktop';
+}
+
 export default function App() {
   const [path, setPath] = useState<string>(() => normalizeRoutePath(window.location.pathname || '/'));
   const isAdminRoute = matchesAdminRoute(path);
@@ -56,6 +80,7 @@ export default function App() {
     () => !matchesAdminRoute(normalizeRoutePath(window.location.pathname || '/'))
   );
   const lenisRef = useRef<Lenis | null>(null);
+  const lastTrackedPathRef = useRef<string | null>(null);
   const [reviews, setReviews] = useState<ClientReview[]>([]);
   const [whatsappMessage, setWhatsappMessage] = useState<string>(DEFAULT_WHATSAPP_MESSAGE);
 
@@ -217,6 +242,17 @@ export default function App() {
     refreshTestimonials();
     refreshSettings();
   }, [refreshTestimonials, refreshSettings]);
+
+  useEffect(() => {
+    if (isAdminRoute) return;
+    if (lastTrackedPathRef.current === path) return;
+    lastTrackedPathRef.current = path;
+    backendApi.recordSiteVisit({
+      visitorId: getOrCreateVisitorId(),
+      path,
+      device: detectDeviceType(),
+    });
+  }, [isAdminRoute, path]);
 
   const handleAddReview = useCallback((newReview: Omit<ClientReview, 'id' | 'createdAt'> & Partial<Pick<ClientReview, 'id' | 'createdAt'>>) => {
     const entry: ClientReview = {
