@@ -41,6 +41,7 @@ import { ReviewMarqueeSection } from '@/src/components/sections/ReviewMarqueeSec
 import { ContactAuditForm } from '@/src/components/sections/ContactAuditForm';
 import { ViewportVideo } from '@/src/components/ui/ViewportVideo';
 import { ROUTES } from '@/src/lib/routes';
+import orbyteLogo from '@/src/assets/images/orbyte-logo.jpg';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -1127,6 +1128,32 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
           </div>
         </div>
       </section>
+
+      {/* Website Developer Credit Strip (Home Page Only, Above Footer) */}
+      <div className="bg-white border-t border-slate-200/80 py-5 px-4">
+        <div className="mx-auto max-w-[1240px] flex justify-center">
+          <a
+            href="https://www.instagram.com/orbyte_technologies?evlk=eGZzNjd4ajMyN3Vo"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex flex-wrap items-center justify-center gap-3 rounded-full border border-slate-200 bg-[#050E1F] text-white hover:border-[#146EF5] px-4 py-2 text-xs sm:text-sm shadow-[0_10px_28px_rgba(5,14,31,0.12)] transition-all duration-200"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white p-0.5 overflow-hidden shadow-xs">
+              <img
+                src={orbyteLogo}
+                alt="Orbyte Technologies Logo"
+                className="h-full w-full object-contain"
+              />
+            </span>
+            <span className="text-slate-200 group-hover:text-white transition-colors">
+              Website Developed by <strong className="font-semibold text-white">Orbyte Technologies</strong>
+            </span>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white shadow-xs">
+              <SocialIcons.instagram />
+            </span>
+          </a>
+        </div>
+      </div>
     </div>
   );
 };
