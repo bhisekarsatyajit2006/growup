@@ -1,9 +1,12 @@
-import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '@/src/content/agencyData';
+import { DEFAULT_WHATSAPP_MESSAGE, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '@/src/content/agencyData';
 
-export function FloatingWhatsApp() {
-  const message = encodeURIComponent(
-    'Hello Grow-Up Digital Marketing Agency! I would like to discuss growing my business.'
-  );
+interface FloatingWhatsAppProps {
+  whatsappMessage?: string;
+}
+
+export function FloatingWhatsApp({ whatsappMessage }: FloatingWhatsAppProps) {
+  const resolvedMessage = (whatsappMessage || '').trim() || DEFAULT_WHATSAPP_MESSAGE;
+  const message = encodeURIComponent(resolvedMessage);
   const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
   const callHref = `tel:+${WHATSAPP_NUMBER}`;
 

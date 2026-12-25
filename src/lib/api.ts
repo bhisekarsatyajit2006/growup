@@ -194,6 +194,7 @@ export interface BackendSettings {
   agencyName?: string;
   domain?: string;
   whatsappNumber?: string;
+  whatsappMessageTemplate?: string;
   email?: string;
   address?: string;
   instagramUrl?: string;
@@ -252,6 +253,12 @@ export const backendApi = {
   getPortfolio: () => apiRequest<{ portfolio: BackendPortfolioItem[] }>('/portfolio'),
 
   getSettings: () => apiRequest<{ settings: BackendSettings }>('/settings'),
+
+  updateSettings: (payload: Partial<BackendSettings>) =>
+    apiRequest<{ settings: BackendSettings }>('/settings', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
 
   // Auth & Admin endpoints (authenticated via httpOnly SameSite=Strict cookies)
   login: (payload: { email: string; password: string }) =>

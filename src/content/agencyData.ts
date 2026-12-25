@@ -70,6 +70,8 @@ export interface ClientReview {
 
 export const WHATSAPP_NUMBER = '918698591447';
 export const WHATSAPP_DISPLAY = '+91 86985 91447';
+export const DEFAULT_WHATSAPP_MESSAGE =
+  'Hello Grow-Up Digital Marketing Agency! I would like to discuss growing my business.';
 export const AGENCY_EMAIL = 'growupdigital.mh27@gmail.com';
 export const AGENCY_LOCATION = 'Amravati, Maharashtra, India';
 export const INSTAGRAM_URL =

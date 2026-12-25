@@ -6,6 +6,11 @@ const settingsSchema = new mongoose.Schema(
     agencyName: { type: String, trim: true, default: 'GROWUP DIGITAL' },
     domain: { type: String, trim: true, default: 'growupdigitalagency.com' },
     whatsappNumber: { type: String, trim: true, default: '+91 8698591447' },
+    whatsappMessageTemplate: {
+      type: String,
+      trim: true,
+      default: 'Hello Grow-Up Digital Marketing Agency! I would like to discuss growing my business.',
+    },
     email: { type: String, trim: true, lowercase: true, default: 'growupdigital.mh27@gmail.com' },
     address: { type: String, trim: true, default: 'Amravati, Maharashtra, India' },
     instagramUrl: {

@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import {
   AGENCY_EMAIL,
   AGENCY_LOCATION,
+  DEFAULT_WHATSAPP_MESSAGE,
   INSTAGRAM_HANDLE,
   INSTAGRAM_URL,
   WHATSAPP_DISPLAY,
@@ -13,10 +14,12 @@ import { SocialIcons } from '@/src/components/ui/SocialMediaOrbit';
 
 interface AuditContactPageProps {
   mode: 'audit' | 'contact';
+  whatsappMessage?: string;
 }
 
-export const AuditContactPage: React.FC<AuditContactPageProps> = ({ mode }) => {
+export const AuditContactPage: React.FC<AuditContactPageProps> = ({ mode, whatsappMessage }) => {
   const isAudit = mode === 'audit';
+  const waText = encodeURIComponent((whatsappMessage || '').trim() || DEFAULT_WHATSAPP_MESSAGE);
 
   return (
     <div className="pt-20">
@@ -61,7 +64,7 @@ export const AuditContactPage: React.FC<AuditContactPageProps> = ({ mode }) => {
                 </div>
 
                 <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-between gap-3.5 rounded-2xl bg-[#F4F7FC] border border-slate-200 p-4 hover:border-[#25D366] transition-colors"

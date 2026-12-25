@@ -8,6 +8,7 @@ const updateSettingsSchema = z.object({
   agencyName: z.string().trim().min(2).optional(),
   domain: z.string().trim().min(3).optional(),
   whatsappNumber: z.string().trim().min(8).optional(),
+  whatsappMessageTemplate: z.string().trim().min(3).max(500).optional(),
   email: z.string().trim().email().optional(),
   address: z.string().trim().optional(),
   instagramUrl: z.string().trim().optional(),

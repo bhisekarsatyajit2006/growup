@@ -3,6 +3,7 @@ import {
   FileText,
   Inbox,
   LogOut,
+  MessageCircle,
   MessageSquareQuote,
   Plus,
   RefreshCw,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import { GrowUpBrandMark } from '@/src/components/layout/Navbar';
 import { BlogComposer, BlogComposerPayload } from '@/src/components/admin/BlogComposer';
+import { DEFAULT_WHATSAPP_MESSAGE, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '@/src/content/agencyData';
 import {
   AnalyticsOverview,
   ApiRequestError,
@@ -34,9 +36,10 @@ interface AdminDashboardPageProps {
   onLogout: () => Promise<void>;
   onNavigate: (path: string) => void;
   onReviewsChanged?: () => void;
+  onSettingsChanged?: () => void;
 }
 
-type AdminTab = 'inquiries' | 'reviews' | 'blogs' | 'security';
+type AdminTab = 'inquiries' | 'reviews' | 'blogs' | 'whatsapp' | 'security';
 
 const LEAD_STATUS_OPTIONS: LeadStatus[] = ['new', 'contacted', 'qualified', 'converted', 'closed'];
 
@@ -54,6 +57,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   onLogout,
   onNavigate,
   onReviewsChanged,
+  onSettingsChanged,
 }) => {
   const [activeTab, setActiveTab] = useState<AdminTab>('inquiries');
 
@@ -84,6 +88,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const [editingBlog, setEditingBlog] = useState<BackendBlog | null>(null);
   const [savingBlog, setSavingBlog] = useState(false);
 
+  // WhatsApp Message Template state
+  const [waTemplateDraft, setWaTemplateDraft] = useState(DEFAULT_WHATSAPP_MESSAGE);
+  const [savingWaTemplate, setSavingWaTemplate] = useState(false);
+
   // Security / Credentials state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newAdminEmail, setNewAdminEmail] = useState('');
@@ -98,16 +106,20 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const loadDashboardData = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [ov, leadsRes, revRes, blogsRes] = await Promise.all([
+      const [ov, leadsRes, revRes, blogsRes, settingsRes] = await Promise.all([
         backendApi.getAnalyticsOverview(),
         backendApi.getLeads({ limit: 100 }),
         backendApi.getAllTestimonials(),
         backendApi.getAllBlogs(),
+        backendApi.getSettings().catch(() => null),
       ]);
       setOverview(ov);
       setLeads(leadsRes.leads || []);
       setReviews(revRes.testimonials || []);
       setBlogs(blogsRes.blogs || []);
+      if (settingsRes?.settings?.whatsappMessageTemplate) {
+        setWaTemplateDraft(settingsRes.settings.whatsappMessageTemplate);
+      }
       const drafts: Record<string, string> = {};
       for (const l of leadsRes.leads || []) {
         drafts[l._id] = l.adminNotes || '';
@@ -274,6 +286,26 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       notify('success', 'Blog post deleted.');
     } catch (err) {
       notify('error', err instanceof ApiRequestError ? err.message : 'Failed to delete blog post.');
+    }
+  };
+
+  const handleSaveWaTemplate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = waTemplateDraft.trim();
+    if (trimmed.length < 3) {
+      notify('error', 'WhatsApp message template must be at least 3 characters.');
+      return;
+    }
+    setSavingWaTemplate(true);
+    try {
+      const { settings } = await backendApi.updateSettings({ whatsappMessageTemplate: trimmed });
+      setWaTemplateDraft(settings.whatsappMessageTemplate || trimmed);
+      onSettingsChanged?.();
+      notify('success', 'WhatsApp message template updated! Live across your website.');
+    } catch (err) {
+      notify('error', err instanceof ApiRequestError ? err.message : 'Failed to save WhatsApp template.');
+    } finally {
+      setSavingWaTemplate(false);
     }
   };
 
@@ -445,6 +477,16 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           >
             <FileText className="w-4 h-4" />
             <span>Blogs ({blogs.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('whatsapp')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === 'whatsapp' ? 'bg-[#050E1F] text-white' : 'text-slate-600 hover:text-[#050E1F]'
+            }`}
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>WhatsApp Template</span>
           </button>
           <button
             type="button"
@@ -834,7 +876,109 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           </section>
         )}
 
-        {/* TAB 4: SECURITY */}
+        {/* TAB 4: WHATSAPP MESSAGE TEMPLATE */}
+        {activeTab === 'whatsapp' && (
+          <section className="max-w-2xl rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="font-display text-lg font-bold text-[#050E1F]">WhatsApp Message Template</h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  Customize the pre-filled WhatsApp message visitors send when clicking the WhatsApp button ({WHATSAPP_DISPLAY}).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setWaTemplateDraft(DEFAULT_WHATSAPP_MESSAGE)}
+                className="rounded-lg border border-slate-200 bg-[#F8FAFC] hover:bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 cursor-pointer"
+              >
+                Reset Default
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {[
+                {
+                  label: 'Default Greeting',
+                  text: DEFAULT_WHATSAPP_MESSAGE,
+                },
+                {
+                  label: 'Free Business Audit',
+                  text: 'Hello Grow-Up Digital! I would like to book a Free Business Audit for my brand.',
+                },
+                {
+                  label: 'Reels & Ads Inquiry',
+                  text: 'Hi Grow-Up Digital Marketing Agency! I want details on Reels Production & Meta/Google Ads.',
+                },
+                {
+                  label: 'Website Development',
+                  text: 'Hello Grow-Up Digital! I am interested in developing a new website for my business.',
+                },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setWaTemplateDraft(preset.text)}
+                  className="rounded-full border border-slate-200 bg-[#F8FAFC] hover:border-[#146EF5] hover:text-[#146EF5] px-3 py-1 text-[11px] font-medium text-slate-600 transition-colors cursor-pointer"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            <form onSubmit={handleSaveWaTemplate} className="space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label htmlFor="wa-template-input" className="text-xs font-semibold text-[#050E1F]">
+                    Pre-filled Visitor Message
+                  </label>
+                  <span className="font-mono text-[11px] text-slate-400">
+                    {waTemplateDraft.length}/500
+                  </span>
+                </div>
+                <textarea
+                  id="wa-template-input"
+                  rows={4}
+                  maxLength={500}
+                  value={waTemplateDraft}
+                  onChange={(e) => setWaTemplateDraft(e.target.value)}
+                  placeholder={DEFAULT_WHATSAPP_MESSAGE}
+                  className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 text-sm text-[#050E1F] focus:outline-none focus:border-[#146EF5]"
+                  required
+                />
+              </div>
+
+              <div className="rounded-xl bg-[#F4F7FC] border border-slate-200 p-4 space-y-2">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  Live WhatsApp Preview Link
+                </p>
+                <p className="text-xs text-[#050E1F] bg-white rounded-lg border border-slate-200/80 p-2.5 leading-relaxed">
+                  {waTemplateDraft.trim() || DEFAULT_WHATSAPP_MESSAGE}
+                </p>
+                <a
+                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                    waTemplateDraft.trim() || DEFAULT_WHATSAPP_MESSAGE
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#25D366] hover:underline"
+                >
+                  <span>Test on WhatsApp</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingWaTemplate}
+                className="w-full h-11 rounded-xl bg-[#050E1F] hover:bg-[#146EF5] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer transition-colors"
+              >
+                {savingWaTemplate ? 'Saving Template...' : 'Save WhatsApp Template'}
+              </button>
+            </form>
+          </section>
+        )}
+
+        {/* TAB 5: SECURITY */}
         {activeTab === 'security' && (
           <section className="max-w-xl rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
             <div>

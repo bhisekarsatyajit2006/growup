@@ -10,11 +10,12 @@ const AdminDashboardContent = lazy(() =>
 interface AdminGateProps {
   onNavigate: (path: string) => void;
   onReviewsChanged?: () => void;
+  onSettingsChanged?: () => void;
 }
 
 const isAdminRole = (role?: BackendUser['role']) => role === 'super_admin' || role === 'admin';
 
-export const AdminGate: React.FC<AdminGateProps> = ({ onNavigate, onReviewsChanged }) => {
+export const AdminGate: React.FC<AdminGateProps> = ({ onNavigate, onReviewsChanged, onSettingsChanged }) => {
   const [authChecking, setAuthChecking] = useState(true);
   const [user, setUser] = useState<BackendUser | null>(null);
 
@@ -108,6 +109,7 @@ export const AdminGate: React.FC<AdminGateProps> = ({ onNavigate, onReviewsChang
         onLogout={handleLogout}
         onNavigate={onNavigate}
         onReviewsChanged={onReviewsChanged}
+        onSettingsChanged={onSettingsChanged}
       />
     </Suspense>
   );

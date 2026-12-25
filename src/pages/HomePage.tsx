@@ -9,6 +9,7 @@ import {
   OFFICE_VIDEO_URL,
   AGENCY_EMAIL,
   AGENCY_LOCATION,
+  DEFAULT_WHATSAPP_MESSAGE,
   FOUNDER_INFO,
   HERO_POSTER_IMAGE,
   HERO_VIDEO_URL,
@@ -49,6 +50,7 @@ interface HomePageProps {
   onAddReview: (
     review: Omit<ClientReview, 'id' | 'createdAt'> & Partial<Pick<ClientReview, 'id' | 'createdAt'>>
   ) => void;
+  whatsappMessage?: string;
 }
 
 const FOUNDER_STUDIO_PILLARS = [
@@ -90,7 +92,7 @@ const FOUNDER_STUDIO_PILLARS = [
   },
 ];
 
-export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddReview }) => {
+export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddReview, whatsappMessage }) => {
   const heroRef = useRef<HTMLElement | null>(null);
   const videoSurfaceRef = useRef<HTMLDivElement | null>(null);
   const [selectedPortfolioCard, setSelectedPortfolioCard] = useState<CylinderCarouselImage | null>(null);
@@ -1075,7 +1077,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
                 </div>
 
                 <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                    (whatsappMessage || '').trim() || DEFAULT_WHATSAPP_MESSAGE
+                  )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 hover:border-[#25D366]/60 hover:bg-white/[0.08] transition-colors"

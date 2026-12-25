@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ClientReview } from '@/src/content/agencyData';
+import { ClientReview, DEFAULT_WHATSAPP_MESSAGE } from '@/src/content/agencyData';
 import { backendApi } from '@/src/lib/api';
 import { ROUTES, normalizeRoutePath } from '@/src/lib/routes';
 import { Navbar } from '@/src/components/layout/Navbar';
@@ -57,6 +57,7 @@ export default function App() {
   );
   const lenisRef = useRef<Lenis | null>(null);
   const [reviews, setReviews] = useState<ClientReview[]>([]);
+  const [whatsappMessage, setWhatsappMessage] = useState<string>(DEFAULT_WHATSAPP_MESSAGE);
 
   useEffect(() => {
     if (!showIntroLoader) return;
@@ -197,9 +198,25 @@ export default function App() {
       });
   }, []);
 
+  const refreshSettings = useCallback(() => {
+    return backendApi
+      .getSettings()
+      .then(({ settings }) => {
+        if (settings?.whatsappMessageTemplate?.trim()) {
+          setWhatsappMessage(settings.whatsappMessageTemplate.trim());
+        } else {
+          setWhatsappMessage(DEFAULT_WHATSAPP_MESSAGE);
+        }
+      })
+      .catch(() => {
+        setWhatsappMessage((prev) => prev || DEFAULT_WHATSAPP_MESSAGE);
+      });
+  }, []);
+
   useEffect(() => {
     refreshTestimonials();
-  }, [refreshTestimonials]);
+    refreshSettings();
+  }, [refreshTestimonials, refreshSettings]);
 
   const handleAddReview = useCallback((newReview: Omit<ClientReview, 'id' | 'createdAt'> & Partial<Pick<ClientReview, 'id' | 'createdAt'>>) => {
     const entry: ClientReview = {
@@ -229,9 +246,16 @@ export default function App() {
       return <CaseStudyDetailPage slug={slug} onNavigate={navigate} />;
     }
     if (path === ROUTES.blog) return <BlogPage onNavigate={navigate} />;
-    if (path === ROUTES.audit) return <AuditContactPage mode="audit" />;
-    if (path === ROUTES.contact) return <AuditContactPage mode="contact" />;
-    return <HomePage onNavigate={navigate} reviews={reviews} onAddReview={handleAddReview} />;
+    if (path === ROUTES.audit) return <AuditContactPage mode="audit" whatsappMessage={whatsappMessage} />;
+    if (path === ROUTES.contact) return <AuditContactPage mode="contact" whatsappMessage={whatsappMessage} />;
+    return (
+      <HomePage
+        onNavigate={navigate}
+        reviews={reviews}
+        onAddReview={handleAddReview}
+        whatsappMessage={whatsappMessage}
+      />
+    );
   };
 
   if (isAdminRoute) {
@@ -243,7 +267,11 @@ export default function App() {
           </div>
         }
       >
-        <AdminGate onNavigate={navigate} onReviewsChanged={refreshTestimonials} />
+        <AdminGate
+          onNavigate={navigate}
+          onReviewsChanged={refreshTestimonials}
+          onSettingsChanged={refreshSettings}
+        />
       </Suspense>
     );
   }
@@ -273,7 +301,7 @@ export default function App() {
       </main>
 
       <Footer onNavigate={navigate} />
-      <FloatingWhatsApp />
+      <FloatingWhatsApp whatsappMessage={whatsappMessage} />
     </div>
   );
 }
