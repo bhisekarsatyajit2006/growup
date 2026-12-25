@@ -71,7 +71,23 @@ export const AuditContactPage: React.FC<AuditContactPageProps> = ({ mode }) => {
                       <SocialIcons.whatsapp />
                     </span>
                     <div>
-                      <p className="text-xs font-semibold text-slate-400 uppercase">WhatsApp & Call</p>
+                      <p className="text-xs font-semibold text-slate-400 uppercase">WhatsApp</p>
+                      <p className="text-sm font-semibold text-[#050E1F] mt-0.5 tabular-nums">{WHATSAPP_DISPLAY}</p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={`tel:+${WHATSAPP_NUMBER}`}
+                  className="flex items-center justify-between gap-3.5 rounded-2xl bg-[#F4F7FC] border border-slate-200 p-4 hover:border-[#146EF5] transition-colors"
+                >
+                  <div className="flex items-start gap-3.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-slate-200/80 shrink-0 shadow-xs">
+                      <SocialIcons.phone />
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-slate-400 uppercase">Call</p>
                       <p className="text-sm font-semibold text-[#050E1F] mt-0.5 tabular-nums">{WHATSAPP_DISPLAY}</p>
                     </div>
                   </div>

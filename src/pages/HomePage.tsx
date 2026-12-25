@@ -1083,7 +1083,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
                   <div className="flex items-center gap-3 min-w-0">
                     <SocialIcons.whatsapp />
                     <div className="min-w-0">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">WhatsApp & Phone</span>
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">WhatsApp</span>
+                      <span className="text-sm text-white font-medium tabular-nums">{WHATSAPP_DISPLAY}</span>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={`tel:+${WHATSAPP_NUMBER}`}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 hover:border-[#3B89FF]/60 hover:bg-white/[0.08] transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <SocialIcons.phone />
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Call</span>
                       <span className="text-sm text-white font-medium tabular-nums">{WHATSAPP_DISPLAY}</span>
                     </div>
                   </div>
