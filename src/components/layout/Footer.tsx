@@ -11,6 +11,7 @@ import {
 } from '@/src/content/agencyData';
 import { SocialIcons } from '@/src/components/ui/SocialMediaOrbit';
 import { ROUTES } from '@/src/lib/routes';
+import orbyteLogo from '@/src/assets/images/orbyte-logo.jpg';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
@@ -23,7 +24,34 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer className="bg-[#050E1F] text-white border-t border-white/10">
+    <>
+      {/* Website Developer Credit Strip Above Footer */}
+      <div className="bg-white border-t border-slate-200/80 py-5 px-4">
+        <div className="mx-auto max-w-[1240px] flex justify-center">
+          <a
+            href="https://www.instagram.com/orbyte_technologies?evlk=eGZzNjd4ajMyN3Vo"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex flex-wrap items-center justify-center gap-3 rounded-full border border-slate-200 bg-[#050E1F] text-white hover:border-[#146EF5] px-4 py-2 text-xs sm:text-sm shadow-[0_10px_28px_rgba(5,14,31,0.12)] transition-all duration-200"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white p-0.5 overflow-hidden shadow-xs">
+              <img
+                src={orbyteLogo}
+                alt="Orbyte Technologies Logo"
+                className="h-full w-full object-contain"
+              />
+            </span>
+            <span className="text-slate-200 group-hover:text-white transition-colors">
+              Website Developed by <strong className="font-semibold text-white">Orbyte Technologies</strong>
+            </span>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white shadow-xs">
+              <SocialIcons.instagram />
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <footer className="bg-[#050E1F] text-white border-t border-white/10">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           <div className="lg:col-span-4 space-y-4">
@@ -166,5 +194,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
       </div>
     </footer>
+    </>
   );
 };

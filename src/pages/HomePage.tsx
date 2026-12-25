@@ -283,13 +283,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
                 style={{ fontSize: 'clamp(2.05rem, 3.35vw, 3.35rem)', textWrap: 'balance' }}
               >
                 Digital Marketing Services
-                <span
-                  className="mt-1 block italic font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#5EA2FF] via-[#B4D7FF] to-[#FFD1B8] leading-[1.06] [text-shadow:none] drop-shadow-[0_2px_14px_rgba(5,14,31,0.9)]"
-                  style={{
-                    fontFamily: 'var(--font-serif-aesthetic)',
-                    fontSize: 'clamp(2.3rem, 3.85vw, 3.85rem)',
-                  }}
-                >
+                <span className="mt-1 block font-display font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#5EA2FF] via-[#B4D7FF] to-[#FFD1B8] leading-[1.06] [text-shadow:none] drop-shadow-[0_2px_14px_rgba(5,14,31,0.9)]">
                   that drive Real Business Results.
                 </span>
               </h1>
@@ -392,7 +386,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
 
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#050E1F]/80 via-[#050E1F]/25 to-transparent" />
                   <div className="pointer-events-none absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-slate-200/90">
-                    <span>Grow-Up Studio</span>
+                    <span>GrowUp Digital</span>
                     <span className="text-[#68A8FF]">Amravati · India</span>
                   </div>
                 </div>
@@ -746,53 +740,51 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SERVICES.map((service) => {
-              if (service.highlightSocial) {
-                return (
-                  <article
-                    key={service.slug}
-                    className="md:col-span-2 lg:col-span-2 rounded-3xl bg-[#050E1F] text-white border border-white/10 p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center hover:border-[#146EF5]/60 transition-colors"
-                  >
-                    <div className="md:col-span-6 space-y-4">
-                      <p className="font-mono text-xs text-[#3B89FF] tabular-nums">{service.index}. Service Spotlight</p>
-                      <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-                        {service.title}
-                      </h3>
-                      <p className="text-sm text-slate-300 leading-relaxed">{service.summary}</p>
-                      <div className="flex items-center gap-3 pt-1" aria-label="Supported Social Platforms">
-                        <span className="p-2 rounded-lg bg-white"><SocialIcons.instagram /></span>
-                        <span className="p-2 rounded-lg bg-white"><SocialIcons.facebook /></span>
-                        <span className="p-2 rounded-lg bg-white"><SocialIcons.linkedin /></span>
-                        <span className="p-2 rounded-lg bg-white"><SocialIcons.youtube /></span>
-                        <span className="p-2 rounded-lg bg-white"><SocialIcons.x /></span>
-                      </div>
-                      <div className="pt-2">
-                        <a
-                          href={ROUTES.serviceDetail(service.slug)}
-                          onClick={(e) => nav(e, ROUTES.serviceDetail(service.slug))}
-                          className="inline-flex items-center gap-2 text-sm font-semibold text-[#3B89FF] hover:text-white transition-colors"
-                        >
-                          <span>View service details</span>
-                          <ArrowUpRight className="w-4 h-4" />
-                        </a>
-                      </div>
-                    </div>
-                    <div className="md:col-span-6">
-                      <SocialMediaOrbit />
-                    </div>
-                  </article>
-                );
-              }
-
-              return (
-                <ServiceBookCard
-                  key={service.slug}
-                  service={service}
-                  onNavigate={nav}
-                />
-              );
-            })}
+            {SERVICES.map((service) => (
+              <ServiceBookCard
+                key={service.slug}
+                service={service}
+                onNavigate={nav}
+              />
+            ))}
           </div>
+
+          {(() => {
+            const socialService = SERVICES.find((s) => s.highlightSocial);
+            if (!socialService) return null;
+            return (
+              <article className="mt-8 rounded-3xl bg-[#050E1F] text-white border border-white/10 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center hover:border-[#146EF5]/60 transition-colors shadow-xl">
+                <div className="lg:col-span-6 space-y-4">
+                  <p className="font-mono text-xs text-[#3B89FF] uppercase tracking-wider">Service Spotlight</p>
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+                    {socialService.title}
+                  </h3>
+                  <p className="text-sm text-slate-300 leading-relaxed">{socialService.summary}</p>
+                  <div className="flex flex-wrap items-center gap-3 pt-1" aria-label="Supported Social Platforms">
+                    <span className="p-2 rounded-lg bg-white"><SocialIcons.instagram /></span>
+                    <span className="p-2 rounded-lg bg-white"><SocialIcons.facebook /></span>
+                    <span className="p-2 rounded-lg bg-white"><SocialIcons.linkedin /></span>
+                    <span className="p-2 rounded-lg bg-white"><SocialIcons.youtube /></span>
+                    <span className="p-2 rounded-lg bg-white"><SocialIcons.x /></span>
+                    <span className="p-2 rounded-lg bg-white"><SocialIcons.whatsapp /></span>
+                  </div>
+                  <div className="pt-2">
+                    <a
+                      href={ROUTES.serviceDetail(socialService.slug)}
+                      onClick={(e) => nav(e, ROUTES.serviceDetail(socialService.slug))}
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-[#3B89FF] hover:text-white transition-colors"
+                    >
+                      <span>View service details</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </a>
+                  </div>
+                </div>
+                <div className="lg:col-span-6">
+                  <SocialMediaOrbit />
+                </div>
+              </article>
+            );
+          })()}
         </div>
       </section>
 

@@ -68,8 +68,8 @@ export interface ClientReview {
   createdAt: string;
 }
 
-export const WHATSAPP_NUMBER = '919325992755';
-export const WHATSAPP_DISPLAY = '+91 93259 92755';
+export const WHATSAPP_NUMBER = '918698591447';
+export const WHATSAPP_DISPLAY = '+91 86985 91447';
 export const AGENCY_EMAIL = 'growupdigital.mh27@gmail.com';
 export const AGENCY_LOCATION = 'Amravati, Maharashtra, India';
 export const INSTAGRAM_URL =
@@ -300,6 +300,42 @@ export const SERVICES: ServiceItem[] = [
       {
         q: 'What ad budget do we need to get started?',
         a: 'We tailor media plans to your market—whether testing local lead generation or scaling national D2C sales—ensuring every rupee is tracked.',
+      },
+    ],
+  },
+  {
+    slug: 'website-development',
+    index: '06',
+    title: 'Website Development',
+    shortTitle: 'Website Dev',
+    tagline: 'High-converting, lightning-fast custom websites & landing pages engineered for revenue.',
+    summary:
+      'Custom React, Next.js, and conversion-focused business websites built for sub-second speed, SEO structure, and lead capture.',
+    description:
+      'Your website is your highest-leverage salesperson. We architect and engineer fast, mobile-first corporate websites, high-converting ad landing pages, and scalable web apps designed to turn clicks into booked calls and orders.',
+    deliverables: [
+      'Custom React / Next.js Web Engineering',
+      'High-Converting Ad Landing Pages',
+      'Mobile-First UI & Speed Optimization',
+      'WhatsApp, CRM & Analytics Integration',
+    ],
+    outcomes: [
+      { label: 'Core Web Vitals Speed', value: '99+ Performance Score' },
+      { label: 'Landing Conversion Lift', value: '+140% Lead Conversions' },
+    ],
+    process: [
+      { step: '01', title: 'UX Wireframe & Funnel Architecture', detail: 'Map visitor journeys, trust proof, and clear call-to-action flows before writing code.' },
+      { step: '02', title: 'Custom Build & Interactive Motion', detail: 'Develop clean, responsive interfaces with crisp animations and fast asset delivery.' },
+      { step: '03', title: 'Tracking, SEO & Launch QA', detail: 'Wire Meta Pixel, GA4, technical schema, and speed tests before going live.' },
+    ],
+    faqs: [
+      {
+        q: 'Do you build custom-coded websites or CMS sites?',
+        a: 'We specialize in custom React/Next.js and high-speed modern web builds, alongside tailored CMS dashboards when your team needs frequent content publishing.',
+      },
+      {
+        q: 'Will my website be optimized for mobile devices and SEO?',
+        a: 'Yes—every site is engineered mobile-first with semantic structure, clean technical SEO, and fast asset delivery out of the box.',
       },
     ],
   },

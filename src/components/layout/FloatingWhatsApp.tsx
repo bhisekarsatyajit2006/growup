@@ -11,7 +11,7 @@ export function FloatingWhatsApp() {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat on WhatsApp with Grow-Up Digital (+91 9325992755)"
+      aria-label="Chat on WhatsApp with Grow-Up Digital (+91 8698591447)"
       className="group fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_rgba(37,211,102,0.38)] hover:bg-[#1ebe5d] hover:scale-105 active:scale-95 transition-all duration-200 p-3.5 sm:pr-4 sm:pl-3.5 focus-visible:outline-2 focus-visible:outline-[#050E1F] focus-visible:outline-offset-2"
     >
       <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0" fill="currentColor" aria-hidden="true">

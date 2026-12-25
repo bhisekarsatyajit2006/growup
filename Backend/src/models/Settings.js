@@ -5,7 +5,7 @@ const settingsSchema = new mongoose.Schema(
     key: { type: String, default: 'global', unique: true },
     agencyName: { type: String, trim: true, default: 'GROWUP DIGITAL' },
     domain: { type: String, trim: true, default: 'growupdigitalagency.com' },
-    whatsappNumber: { type: String, trim: true, default: '+91 9325992755' },
+    whatsappNumber: { type: String, trim: true, default: '+91 8698591447' },
     email: { type: String, trim: true, lowercase: true, default: 'growupdigital.mh27@gmail.com' },
     address: { type: String, trim: true, default: 'Amravati, Maharashtra, India' },
     instagramUrl: {

@@ -8,7 +8,8 @@ import imgDigitalMarketing from '@/src/assets/images/hero_agency_studio_17974336
 import imgSocialMedia from '@/src/assets/images/about_creative_team_1797433603684.jpg';
 import imgReelsVideo from '@/src/assets/images/work_reels_production_1797433601803.jpg';
 import imgBranding from '@/src/assets/images/work_ecommerce_brand_1797433600842.jpg';
-import imgPerformance from '@/src/assets/images/work_web_platform_1797433602431.jpg';
+import imgPerformance from '@/src/assets/images/work_real_estate_campaign_1797433601547.jpg';
+import imgWebsite from '@/src/assets/images/work_web_platform_1797433602431.jpg';
 
 interface ServicesPageProps {
   onNavigate: (path: string) => void;
@@ -20,6 +21,7 @@ const SERVICE_BG_IMAGES: Record<string, string> = {
   'reels-video-production': imgReelsVideo,
   'branding-graphic-design': imgBranding,
   'performance-marketing': imgPerformance,
+  'website-development': imgWebsite,
 };
 
 const ServiceLineLogo: React.FC<{ slug: string }> = ({ slug }) => {
@@ -102,6 +104,22 @@ const ServiceLineLogo: React.FC<{ slug: string }> = ({ slug }) => {
           <path d="M24 8V22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           <circle cx="24" cy="24" r="2.5" stroke="currentColor" strokeWidth="2" />
           <path d="M16 40H32" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+        </svg>
+      );
+    case 'website-development':
+      return (
+        <svg viewBox="0 0 48 48" fill="none" className="w-9 h-9" aria-hidden="true">
+          <rect x="6" y="10" width="36" height="28" rx="4.5" stroke="currentColor" strokeWidth="2.1" />
+          <path d="M6 17.5H42" stroke="currentColor" strokeWidth="2" />
+          <circle cx="11.5" cy="13.8" r="1.2" fill="currentColor" />
+          <circle cx="15.5" cy="13.8" r="1.2" fill="currentColor" />
+          <path
+            d="M19 24.5L14.5 28L19 31.5M29 24.5L33.5 28L29 31.5M25.5 23L22.5 33"
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
     case 'performance-marketing':

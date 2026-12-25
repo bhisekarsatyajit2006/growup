@@ -115,7 +115,7 @@ const seedAll = async () => {
         key: 'global',
         agencyName: 'GROWUP DIGITAL',
         domain: 'growupdigitalagency.com',
-        whatsappNumber: '+91 9325992755',
+        whatsappNumber: '+91 8698591447',
         address: 'Amravati, Maharashtra, India',
       },
     },

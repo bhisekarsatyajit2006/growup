@@ -69,7 +69,7 @@ const sendEmailAlert = async ({ to, subject, html, text, relatedLead = null }) =
 const sendWhatsAppAlert = async ({ to, message, relatedLead = null }) => {
   const token = process.env.WHATSAPP_API_TOKEN;
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
-  const recipient = (to || process.env.AGENCY_WHATSAPP_NUMBER || '919325992755').replace(/\D/g, '');
+  const recipient = (to || process.env.AGENCY_WHATSAPP_NUMBER || '918698591447').replace(/\D/g, '');
 
   if (!token || !phoneNumberId) {
     await logNotification({
@@ -137,7 +137,7 @@ const notifyNewLead = async (lead) => {
       relatedLead: lead._id,
     }),
     sendWhatsAppAlert({
-      to: process.env.AGENCY_WHATSAPP_NUMBER || '919325992755',
+      to: process.env.AGENCY_WHATSAPP_NUMBER || '918698591447',
       message: summary,
       relatedLead: lead._id,
     }),
