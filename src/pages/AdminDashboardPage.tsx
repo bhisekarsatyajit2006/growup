@@ -138,6 +138,22 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     loadDashboardData();
   }, [loadDashboardData]);
 
+  useEffect(() => {
+    const refreshOverviewOnly = () => {
+      if (document.hidden) return;
+      backendApi
+        .getAnalyticsOverview()
+        .then((ov) => setOverview(ov))
+        .catch(() => {});
+    };
+    window.addEventListener('focus', refreshOverviewOnly);
+    document.addEventListener('visibilitychange', refreshOverviewOnly);
+    return () => {
+      window.removeEventListener('focus', refreshOverviewOnly);
+      document.removeEventListener('visibilitychange', refreshOverviewOnly);
+    };
+  }, []);
+
   const handleLogout = async () => {
     setLeads([]);
     setReviews([]);

@@ -204,6 +204,7 @@ const getOverview = asyncHandler(async (_req, res) => {
     },
   };
 
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.status(200).json(new ApiResponse(200, overview, 'Analytics overview fetched'));
 });
 

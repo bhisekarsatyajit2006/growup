@@ -282,7 +282,7 @@ export const backendApi = {
     path: string;
     device: 'mobile' | 'desktop' | 'tablet';
   }) => {
-    const url = `${API_BASE}/analytics/visit`;
+    const url = buildUrl('/analytics/visit');
     return fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -324,7 +324,8 @@ export const backendApi = {
       body: JSON.stringify(payload),
     }),
 
-  getAnalyticsOverview: () => apiRequest<AnalyticsOverview>('/analytics/overview'),
+  getAnalyticsOverview: () =>
+    apiRequest<AnalyticsOverview>('/analytics/overview', { cache: 'no-store' }),
 
   getLeads: (params?: { status?: string; inquiryType?: string; search?: string; limit?: number }) => {
     const qs = new URLSearchParams();
