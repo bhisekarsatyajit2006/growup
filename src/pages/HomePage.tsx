@@ -53,6 +53,13 @@ interface HomePageProps {
   whatsappMessage?: string;
 }
 
+const WHY_CHOOSE_BG: Record<string, string> = {
+  '01': 'https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=1200&q=80',
+  '02': 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
+  '03': 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=80',
+  '04': 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80',
+};
+
 const FOUNDER_STUDIO_PILLARS = [
   {
     code: '01',
@@ -686,35 +693,66 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, reviews, onAddRe
             </div>
 
             <ScrollStack itemDistance={28} itemStackDistance={16} stackPosition="16%" holdDistance={32}>
-              {WHY_CHOOSE_ITEMS.map((item, idx) => (
-                <ScrollStackItem
-                  key={item.index}
-                  itemClassName={
-                    idx % 2 === 0
-                      ? 'bg-[#050E1F] text-white border border-white/10 p-7 sm:p-10 shadow-xl'
-                      : 'bg-[#F4F7FC] text-[#050E1F] border border-slate-200 p-7 sm:p-10 shadow-lg'
-                  }
-                >
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div className="space-y-2 max-w-2xl">
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-sm font-semibold text-[#146EF5] tabular-nums">
-                          {item.index}.
-                        </span>
-                        <h4 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-                          {item.title}
-                        </h4>
-                      </div>
-                      <p className={idx % 2 === 0 ? 'text-sm font-medium text-[#3B89FF]' : 'text-sm font-medium text-[#146EF5]'}>
-                        {item.subtitle}
-                      </p>
-                      <p className={idx % 2 === 0 ? 'text-sm sm:text-base text-slate-300 leading-relaxed pt-1' : 'text-sm sm:text-base text-slate-600 leading-relaxed pt-1'}>
-                        {item.description}
-                      </p>
+              {WHY_CHOOSE_ITEMS.map((item, idx) => {
+                const isDark = idx % 2 === 0;
+                const bgImg = WHY_CHOOSE_BG[item.index] || WHY_CHOOSE_BG['01'];
+                return (
+                  <ScrollStackItem
+                    key={item.index}
+                    itemClassName={
+                      isDark
+                        ? 'relative overflow-hidden bg-[#07152D] text-white border border-white/15 p-7 sm:p-10 shadow-xl'
+                        : 'relative overflow-hidden bg-[#F4F7FC] text-[#050E1F] border border-slate-200 p-7 sm:p-10 shadow-lg'
+                    }
+                  >
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+                      <img
+                        src={bgImg}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover object-center brightness-105 contrast-105"
+                      />
+                      <div
+                        className={
+                          isDark
+                            ? 'absolute inset-0 bg-gradient-to-r from-[#050E1F]/88 via-[#050E1F]/68 to-[#050E1F]/48'
+                            : 'absolute inset-0 bg-gradient-to-r from-[#F4F7FC]/92 via-[#F4F7FC]/80 to-[#F4F7FC]/62'
+                        }
+                      />
                     </div>
-                  </div>
-                </ScrollStackItem>
-              ))}
+                    <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                      <div className="space-y-2 max-w-2xl">
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`font-mono text-sm font-semibold tabular-nums ${
+                              isDark ? 'text-[#8AC0FF]' : 'text-[#146EF5]'
+                            }`}
+                          >
+                            {item.index}.
+                          </span>
+                          <h4 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+                            {item.title}
+                          </h4>
+                        </div>
+                        <p className={isDark ? 'text-sm font-medium text-[#7AB8FF]' : 'text-sm font-semibold text-[#146EF5]'}>
+                          {item.subtitle}
+                        </p>
+                        <p
+                          className={
+                            isDark
+                              ? 'text-sm sm:text-base text-slate-100 leading-relaxed pt-1 [text-shadow:0_1px_10px_rgba(5,14,31,0.9)]'
+                              : 'text-sm sm:text-base text-slate-800 font-medium leading-relaxed pt-1'
+                          }
+                        >
+                          {item.description}
+                        </p>
+                      </div>
+                    </div>
+                  </ScrollStackItem>
+                );
+              })}
             </ScrollStack>
           </div>
         </div>
