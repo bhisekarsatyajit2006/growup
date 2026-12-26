@@ -18,7 +18,7 @@ const SERVICE_CARD_BG: Record<string, string> = {
   'branding-graphic-design':
     'https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=900&q=80',
   'performance-marketing':
-    'https://images.unsplash.com/photo-1508830524289-0adcbe822b40?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
   'website-development':
     'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&q=80',
 };
@@ -103,9 +103,9 @@ export const ServiceBookCard: React.FC<ServiceBookCardProps> = ({ service, onNav
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center brightness-110 contrast-105"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center opacity-40"
         />
-        <div className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-t from-[#050E1F]/85 via-[#050E1F]/45 to-[#050E1F]/65" />
+        <div className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-t from-[#050E1F]/75 via-[#050E1F]/35 to-[#050E1F]/55" />
 
         {/* Left book spine binding */}
         <div className="absolute inset-y-0 left-0 z-10 w-3.5 bg-[#050E1F]" />
